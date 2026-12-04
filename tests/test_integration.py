@@ -74,6 +74,17 @@ async def test_camera_snapshot_proxy_selects_explicit_entry(hass: HomeAssistant,
     assert response.status == 404
     mock_client.get_camera_snapshot.assert_not_awaited()
 
+async def test_migration_updates_display_title_and_preserves_legacy_domain(hass: HomeAssistant, mock_client):
+    entry = await _add_entry(hass)
+    from custom_components.viewpie import async_migrate_entry
+
+    hass.config_entries.async_update_entry(entry, title="Viewpie (viewpi)", version=1)
+    assert await async_migrate_entry(hass, entry)
+    assert entry.domain == DOMAIN
+    assert entry.title == "WallVision (viewpi)"
+    assert entry.version == 2
+
+
 async def test_config_flow_success(hass: HomeAssistant, mock_client):
     entry = await _add_entry(hass)
     assert entry.title == "WallVision (viewpi)"
