@@ -6,14 +6,14 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.helpers.event import async_track_time_interval
-from .api_client import ViewpieApiClient
+from .api_client import WallVisionApiClient
 from .const import DOMAIN, OPTION_GRID, UPDATE_INTERVAL
 _LOGGER = logging.getLogger(__name__)
 
-class ViewpieCoordinator(DataUpdateCoordinator[dict[str, Any]]):
-    """Poll Viewpie and expose control helpers."""
+class WallVisionCoordinator(DataUpdateCoordinator[dict[str, Any]]):
+    """Poll WallVision and expose control helpers."""
     config_entry: ConfigEntry
-    def __init__(self, hass: HomeAssistant, client: ViewpieApiClient, entry: ConfigEntry) -> None:
+    def __init__(self, hass: HomeAssistant, client: WallVisionApiClient, entry: ConfigEntry) -> None:
         super().__init__(hass, _LOGGER, config_entry=entry, name=f"{DOMAIN}_{entry.entry_id}", update_interval=UPDATE_INTERVAL)
         self.client, self.entry = client, entry
         self._update_info: dict[str, Any] = {}
@@ -28,11 +28,11 @@ class ViewpieCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         try:
             data = await self.client.get_status()
         except Exception as err:
-            # The updater deliberately restarts the Viewpie API during an
+            # The updater deliberately restarts the WallVision API during an
             # installation. Keep the last known entities available instead
             # of making the whole integration unavailable during that window.
             if self._update_install_pending and self.data is not None:
-                _LOGGER.debug("Viewpie API is restarting during installation: %s", err)
+                _LOGGER.debug("WallVision API is restarting during installation: %s", err)
                 return dict(self.data)
             raise UpdateFailed(f"Error polling viewpie status: {err}") from err
         try:
@@ -54,21 +54,21 @@ class ViewpieCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 signature = f"{update_status.get('updated_at', '')}:{failure}"
                 if signature != self._last_update_failure:
                     _LOGGER.error(
-                        "Viewpie update failed during %s: %s",
+                        "WallVision update failed during %s: %s",
                         update_status.get("phase", "unknown"), failure,
                     )
                     self._last_update_failure = signature
             elif update_status.get("status") == "success":
                 self._last_update_failure = None
         except Exception as err:
-            _LOGGER.debug("Could not refresh Viewpie update journal: %s", err)
+            _LOGGER.debug("Could not refresh WallVision update journal: %s", err)
             data["update_status"] = (self.data or {}).get("update_status", {})
         try:
             settings = await self.client.get_settings()
             if isinstance(settings, dict):
                 data.update(settings)
         except Exception as err:
-            _LOGGER.debug("Could not refresh Viewpie settings: %s", err)
+            _LOGGER.debug("Could not refresh WallVision settings: %s", err)
         try:
             panels = await self.client.get_panels()
             data["panels"] = [str(p.get("id") if isinstance(p, dict) else p) for p in panels if (p.get("id") if isinstance(p, dict) else p)]
@@ -86,7 +86,7 @@ class ViewpieCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 _LOGGER.debug("Could not fetch panel %s details: %s", panel_id, err)
         data["panel_details"] = panel_details
 
-        # Keep the registered Viewpie device version in sync with every poll.
+        # Keep the registered WallVision device version in sync with every poll.
         # The initial DeviceInfo is only used when entities are first added;
         # later API version changes must explicitly update the device registry.
         software_version = data.get("software_version") or data.get("viewpie_version") or data.get("version")
@@ -141,7 +141,7 @@ class ViewpieCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         try:
             await self.async_check_update(manual=False)
         except Exception as err:
-            _LOGGER.warning("Automatic Viewpie update check failed: %s", err)
+            _LOGGER.warning("Automatic WallVision update check failed: %s", err)
 
     async def async_check_update(self, *, manual: bool = True) -> dict[str, Any]:
         """Check GitHub; only an explicit manual check authorizes installation."""
@@ -222,7 +222,7 @@ class ViewpieCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 else:
                     self._update_journal_poll_attempts -= 1
         except Exception as err:
-            _LOGGER.debug("Could not poll Viewpie updater journal: %s", err)
+            _LOGGER.debug("Could not poll WallVision updater journal: %s", err)
             self._update_journal_poll_attempts -= 1
         if self._update_journal_poll_attempts <= 0:
             self._update_install_pending = False
@@ -246,7 +246,7 @@ class ViewpieCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             **previous,
             "status": "starting",
             "phase": "request",
-            "message": "Home Assistant requested a new Viewpie installation",
+            "message": "Home Assistant requested a new WallVision installation",
             "error": "",
             "log": "",
         }
@@ -256,7 +256,7 @@ class ViewpieCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             result = await self.client.install_update(token)
         except Exception as err:
             self._update_install_pending = False
-            _LOGGER.exception("Could not start Viewpie update")
+            _LOGGER.exception("Could not start WallVision update")
             data = dict(self.data or {})
             timestamp = datetime.now(timezone.utc).isoformat()
             line = f"[ha-request] {timestamp} ERROR: {err}"
@@ -308,7 +308,7 @@ class ViewpieCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     async def async_activate_panel(self, panel_id: str) -> None:
         """Wake the screen if needed, then activate the requested panel."""
         await self._async_ensure_screen_on()
-        # Viewpie retains the selected panel as a background scene in fullscreen.
+        # WallVision retains the selected panel as a background scene in fullscreen.
         # Leave fullscreen before activating a panel so the visible output and
         # Home Assistant entity state cannot disagree.
         await self.client.grid()
@@ -321,3 +321,7 @@ class ViewpieCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         await self.async_refresh()
     async def async_update_settings(self, **kwargs: Any) -> None: await self.client.update_settings(**kwargs); await self.async_request_refresh()
     async def async_reload_config(self) -> None: await self.client.reload_config(); await self.async_request_refresh()
+
+
+# Legacy Python names retained for integrations that import these classes.
+ViewpieCoordinator = WallVisionCoordinator
