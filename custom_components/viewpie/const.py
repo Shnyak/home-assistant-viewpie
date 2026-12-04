@@ -1,5 +1,5 @@
 """
-Viewpie Home Assistant integration constants.
+WallVision Home Assistant integration constants.
 SPDX-License-Identifier: Apache-2.0
 """
 from __future__ import annotations
@@ -13,7 +13,7 @@ CONF_PORT = "port"
 CONF_API_KEY = "api_key"
 CONF_RESTART_TOKEN = "restart_token"
 DEFAULT_PORT = 8080
-DEFAULT_NAME = "Viewpie"
+DEFAULT_NAME = "WallVision"
 
 API_STATUS = "/api/status"
 API_PAUSE = "/api/pause"
