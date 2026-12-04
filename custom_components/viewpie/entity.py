@@ -9,15 +9,15 @@ from homeassistant.helpers.entity import slugify
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import CONF_HOST, CONF_PORT, DEFAULT_NAME, DEFAULT_PORT, DOMAIN
-from .coordinator import ViewpieCoordinator
+from .coordinator import WallVisionCoordinator
 
 
-class ViewpieEntity(CoordinatorEntity[ViewpieCoordinator]):
+class WallVisionEntity(CoordinatorEntity[WallVisionCoordinator]):
     """Base entity shared by all WallVision platforms."""
 
     _attr_has_entity_name = True
 
-    def __init__(self, coordinator: ViewpieCoordinator) -> None:
+    def __init__(self, coordinator: WallVisionCoordinator) -> None:
         super().__init__(coordinator)
         host = coordinator.entry.data.get(CONF_HOST, "viewpie")
         self._host = host
@@ -58,3 +58,7 @@ class ViewpieEntity(CoordinatorEntity[ViewpieCoordinator]):
     def status(self) -> dict:
         """Latest status payload."""
         return self.coordinator.data or {}
+
+
+# Legacy Python names retained for integrations that import these classes.
+ViewpieEntity = WallVisionEntity
