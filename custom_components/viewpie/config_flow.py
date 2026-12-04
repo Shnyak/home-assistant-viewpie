@@ -67,7 +67,7 @@ async def validate_input(
 
 
 class ViewpieConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
-    """Handle a config flow for Viewpie."""
+    """Handle a config flow for WallVision."""
 
     VERSION = 1
 
@@ -95,13 +95,13 @@ class ViewpieConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     await validate_input(host, port, auth_token)
             except Exception:  # noqa: BLE001 - map any failure to UI error
                 _LOGGER.exception(
-                    "Could not connect to viewpie at %s:%s", host, port
+                    "Could not connect to WallVision at %s:%s", host, port
                 )
                 errors["base"] = "cannot_connect"
             else:
                 if auth_token:
                     return self.async_create_entry(
-                        title=f"Viewpie ({host})",
+                        title=f"WallVision ({host})",
                         data={
                             CONF_HOST: host,
                             CONF_PORT: port,
