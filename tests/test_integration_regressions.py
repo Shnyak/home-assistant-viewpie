@@ -59,7 +59,7 @@ class IntegrationSetupRegressionTests(unittest.TestCase):
         manifest = json.loads((INTEGRATION / "manifest.json").read_text(encoding="utf-8"))
         self.assertRegex(manifest["version"], r"^\d+\.\d+\.\d+$")
         entity = (INTEGRATION / "entity.py").read_text(encoding="utf-8")
-        self.assertIn('manufacturer": "Viewpie"', entity)
+        self.assertIn('manufacturer": "WallVision"', entity)
         self.assertNotIn("AI-generated integration", entity)
         self.assertTrue((INTEGRATION / "brand" / "icon.png").is_file())
         self.assertTrue((INTEGRATION / "brand" / "logo.png").is_file())
@@ -87,8 +87,8 @@ class IntegrationSetupRegressionTests(unittest.TestCase):
         self.assertIn('return "Ошибка проверки"', sensor)
         self.assertIn('"can_install": bool(self.status.get("can_install", False)) and not bootstrap_required', sensor)
         card = (INTEGRATION / "www" / "viewpie-system-manager.js").read_text(encoding="utf-8")
-        self.assertIn("Обновлений нет. Установлена последняя версия Viewpie", card)
-        self.assertIn("Доступно обновление Viewpie до версии", card)
+        self.assertIn("Обновлений нет. Установлена последняя версия WallVision", card)
+        self.assertIn("Доступно обновление WallVision до версии", card)
         self.assertIn("Проверка ещё не выполнялась", card)
 
     def test_integration_release_check_uses_authenticated_home_assistant_proxy(self):
@@ -313,7 +313,7 @@ class IntegrationSetupRegressionTests(unittest.TestCase):
 
     def test_system_manager_card_contains_update_controls(self):
         source = (INTEGRATION / "www" / "viewpie-system-manager.js").read_text(encoding="utf-8")
-        self.assertIn("Обновление Viewpie", source)
+        self.assertIn("Обновление WallVision", source)
         self.assertIn("Проверить обновления", source)
         self.assertIn("Установить обновление", source)
         self.assertIn("window.confirm(", source)
@@ -476,7 +476,7 @@ class IntegrationSetupRegressionTests(unittest.TestCase):
         self.assertLess(source.index('addSelectControl("После подачи питания на экран"'),
                         source.index('addSelectControl("Панель при запуске"'))
         self.assertIn(".update-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))", source)
-        self.assertIn('viewpieColumnTitle.textContent = "Обновление ViewPie"', source)
+        self.assertIn('viewpieColumnTitle.textContent = "Обновление WallVision"', source)
         self.assertIn('integrationColumnTitle.textContent = "Обновление интеграции"', source)
         self.assertIn('integrationInstall.textContent = "Обновить"', source)
         self.assertIn("restartPiButton.textContent = \"Перезагрузить Raspberry Pi\"", source)
