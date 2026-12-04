@@ -53,20 +53,20 @@ type: custom:viewpie-camera-manager
 title: Управление камерами WallVision
 ```
 
-Карточка поддерживает `entry_id`, если настроено несколько устройств WallVision. В режиме Lovelace Storage ресурсы регистрируются автоматически. В YAML-режиме добавьте четыре ресурса вручную:
+Карточка поддерживает `entry_id`, если настроено несколько устройств WallVision. В режиме Lovelace Storage ресурсы регистрируются автоматически. В YAML-режиме добавьте пять ресурсов вручную:
 
 ```yaml
 lovelace:
   resources:
-    - url: /viewpie/viewpie-card-editor.js
+    - url: /wallvision/wallvision-card-editor.js
       type: module
-    - url: /viewpie/viewpie-layout-editor.js
+    - url: /wallvision/wallvision-layout-editor.js
       type: module
-    - url: /viewpie/viewpie-camera-manager.js
+    - url: /wallvision/wallvision-camera-manager.js
       type: module
-    - url: /viewpie/viewpie-view-selector.js
+    - url: /wallvision/wallvision-view-selector.js
       type: module
-    - url: /viewpie/viewpie-system-manager.js
+    - url: /wallvision/wallvision-system-manager.js
       type: module
 ```
 
@@ -95,7 +95,7 @@ flowchart TD
 
 ## Совместимость с существующими установками
 
-Технический домен Home Assistant остаётся `viewpie`: каталог `custom_components/viewpie`, entity IDs, сервисы, URL `/api/viewpie`, Lovelace-типы `custom:viewpie-*` и ресурсы `/viewpie/` сохраняются. Это намеренно — так обновление не создаёт вторую интеграцию и не ломает существующие config entries и панели. В интерфейсе и документации используется название WallVision.
+Технический домен Home Assistant остаётся `viewpie`: каталог `custom_components/viewpie`, entity IDs, сервисы, URL `/api/viewpie`, Lovelace-типы `custom:viewpie-*` и ресурсы `/wallvision/` используются для новых установок, а прежние URL `/viewpie/` продолжают работать через совместимые загрузчики. Это намеренно — так обновление не создаёт вторую интеграцию и не ломает существующие config entries и панели. В интерфейсе и документации используется название WallVision.
 
 ## Что потребуется
 
@@ -143,7 +143,7 @@ columns: 2
 ```yaml
 lovelace:
   resources:
-    - url: /viewpie/viewpie-layout-editor.js
+    - url: /wallvision/wallvision-layout-editor.js
       type: module
 ```
 
@@ -185,7 +185,7 @@ title: Управление
 
 В режиме Lovelace Storage откройте dashboard, нажмите **Изменить панель → Добавить карточку** и выберите одну из карточек в разделе WallVision: **Выбор отображения**, **Управление раскладкой** или **Управление камерами**. Карточка добавляется без ручного YAML. В редакторе карточки можно изменить заголовок и, при необходимости, указать `entry_id` (если настроено несколько устройств WallVision). Для редактора раскладки также доступны начальные значения строк и столбцов.
 
-Интеграция автоматически регистрирует общий визуальный редактор и три карточки в Lovelace Storage. В YAML-режиме ресурсы подключаются вручную; добавьте четыре JavaScript-ресурса, включая `/viewpie/viewpie-card-editor.js`.
+Интеграция автоматически регистрирует общий визуальный редактор и три карточки в Lovelace Storage. В YAML-режиме ресурсы подключаются вручную; добавьте пять JavaScript-ресурсов, включая `/wallvision/wallvision-card-editor.js`.
 
 ### Пример: вывести камеру на весь экран
 
