@@ -1,4 +1,4 @@
-class ViewpieViewSelector extends HTMLElement {
+class WallVisionViewSelector extends HTMLElement {
   setConfig(config) {
     if (!config || typeof config !== "object") throw new Error("A card configuration object is required");
     this._config = config;
@@ -23,7 +23,7 @@ class ViewpieViewSelector extends HTMLElement {
     const panel = states.find(s => s.entity_id.startsWith("select.") &&
       s.attributes?.icon === "mdi:view-dashboard" && Array.isArray(s.attributes?.options));
     // With has_entity_name enabled, HA composes friendly_name from the
-    // device name and entity name (for example "Viewpie (host) Экран").
+    // device name and entity name (for example "WallVision (host) Экран").
     // Match the dedicated screen switch by its stable icon/name instead of
     // requiring friendly_name to equal the bare word "Экран".
     const screenCandidates = states.filter(s => s.entity_id.startsWith("switch.") && (
@@ -178,7 +178,7 @@ class ViewpieViewSelector extends HTMLElement {
     this._render();
     try {
       const ids = [this._panelEntity?.entity_id, this._fullscreenEntity?.entity_id].filter(Boolean);
-      if (!ids.length) throw new Error("Не найдены сущности Viewpie");
+      if (!ids.length) throw new Error("Не найдены сущности WallVision");
       await this._hass.callService("homeassistant", "update_entity", {entity_id: ids});
       this._status = "Списки обновлены.";
     } catch (err) {
@@ -216,7 +216,7 @@ class ViewpieViewSelector extends HTMLElement {
       button:focus-visible{outline:2px solid var(--primary-color);outline-offset:2px}
     `;
     const card = this._el("ha-card");
-    card.append(this._el("h2", {}, this._config.title || "Viewpie — выбор отображения"));
+    card.append(this._el("h2", {}, this._config.title || "WallVision — выбор отображения"));
     const topActions = this._el("div", {class: "top-actions"});
     const screenOn = this._screenEntity?.state === "on";
     const screenButton = this._el("button", {},
@@ -272,13 +272,13 @@ class ViewpieViewSelector extends HTMLElement {
 }
 
 if (!customElements.get("viewpie-view-selector")) {
-  customElements.define("viewpie-view-selector", ViewpieViewSelector);
+  customElements.define("viewpie-view-selector", WallVisionViewSelector);
 }
 window.customCards = window.customCards || [];
 if (!window.customCards.some(card => card.type === "viewpie-view-selector")) {
   window.customCards.push({
     type: "viewpie-view-selector",
-    name: "Viewpie — выбор отображения",
+    name: "WallVision — выбор отображения",
     description: "Отдельное переключение всех панелей и полноэкранных камер"
   });
 }
