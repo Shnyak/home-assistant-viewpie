@@ -1,10 +1,10 @@
-# Viewpie Camera Wall — интеграция для Home Assistant
+# WallVision Camera Wall — интеграция для Home Assistant
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Shnyak/home-assistant-viewpie/v1.1.8/custom_components/viewpie/brand/icon.png" alt="Viewpie Camera Wall" width="220">
+  <img src="https://raw.githubusercontent.com/Shnyak/wallvision-home-assistant-integration/v1.1.8/custom_components/viewpie/brand/icon.png" alt="WallVision Camera Wall" width="220">
 </p>
 
-Управляйте видеостеной Viewpie из Home Assistant: переключайте панели, выводите камеры на весь экран, настраивайте параметры отображения и редактируйте камеры и раскладки прямо из Lovelace.
+Управляйте видеостеной WallVision из Home Assistant: переключайте панели, выводите камеры на весь экран, настраивайте параметры отображения и редактируйте камеры и раскладки прямо из Lovelace.
 
 > **Авторство.** Проект создан по техническому заданию и под руководством автора репозитория. При разработке использовался ChatGPT (OpenAI) как AI-помощник по проектированию, программированию, тестам и документации.
 >
@@ -12,11 +12,11 @@
 
 ## Как это устроено
 
-**Важно: одной интеграции недостаточно.** Для работы обязательно нужен запущенный Viewpie из [Shnyak/viewpie](https://github.com/Shnyak/viewpie) на Raspberry Pi или другом Linux-устройстве. Интеграция подключается к его HTTP API (по умолчанию порт `8080`).
+**Важно: одной интеграции недостаточно.** Для работы обязательно нужен запущенный WallVision из [Shnyak/wallvision](https://github.com/Shnyak/wallvision) на Raspberry Pi или другом Linux-устройстве. Интеграция подключается к его HTTP API (по умолчанию порт `8080`).
 
 ```mermaid
 flowchart LR
-    HA[Home Assistant<br/>Viewpie Camera Wall] <-->|HTTP API :8080| VP[Viewpie<br/>Raspberry Pi / Linux]
+    HA[Home Assistant<br/>WallVision Camera Wall] <-->|HTTP API :8080| VP[WallVision<br/>Raspberry Pi / Linux]
     VP --> CAM[RTSP-камеры]
     HA --> UI[Lovelace<br/>управление и редактор]
 ```
@@ -27,7 +27,7 @@ flowchart LR
 - **Панели:** просмотр списка панелей и переключение активной панели.
 - **Полноэкранный просмотр:** вывод выбранной камеры на весь экран с необязательным автоматическим возвратом к сетке.
 - **Настройки изображения и декодирования:** изменение зазора между камерами, времени показа на весь экран и общего лимита аппаратных декодеров (по умолчанию 6).
-- **Мониторинг:** состояние Viewpie, активная панель, количество активных потоков, температура CPU, загрузка CPU, load average за 1 минуту и время работы.
+- **Мониторинг:** состояние WallVision, активная панель, количество активных потоков, температура CPU, загрузка CPU, load average за 1 минуту и время работы.
 - **Декодирование камер:** отдельные датчики по каждой настроенной камере, датчики количества камер с аппаратным и программным декодированием и сводный датчик. Для камеры отображаются фактически используемый декодер, режим, состояние и причина fallback. Данные поступают от native renderer после получения кадров, а не определяются по настройке или имени выбранного кодека.
 - **Камеры:** отдельная карточка `custom:viewpie-camera-manager` для добавления, редактирования, проверки RTSP-подключения и удаления с подтверждением; для каждой камеры задаётся режим декодирования (автоматически / аппаратно / программно).
 - **Управление устройством:** карточка `custom:viewpie-system-manager` с подтверждением перезагрузки Raspberry Pi.
@@ -40,7 +40,7 @@ flowchart LR
 
 ```yaml
 type: custom:viewpie-view-selector
-title: Viewpie — выбор отображения
+title: WallVision — выбор отображения
 ```
 
 Переключение синхронизировано с сущностями Home Assistant: выбор камеры через сущность обновляет карточку, а выбор панели сначала завершает полноэкранный режим. Одновременно активен только один тип вывода.
@@ -50,23 +50,23 @@ title: Viewpie — выбор отображения
 
 ```yaml
 type: custom:viewpie-camera-manager
-title: Управление камерами Viewpie
+title: Управление камерами WallVision
 ```
 
-Карточка поддерживает `entry_id`, если настроено несколько устройств Viewpie. В режиме Lovelace Storage ресурсы регистрируются автоматически. В YAML-режиме добавьте четыре ресурса вручную:
+Карточка поддерживает `entry_id`, если настроено несколько устройств WallVision. В режиме Lovelace Storage ресурсы регистрируются автоматически. В YAML-режиме добавьте пять ресурсов вручную:
 
 ```yaml
 lovelace:
   resources:
-    - url: /viewpie/viewpie-card-editor.js
+    - url: /wallvision/wallvision-card-editor.js
       type: module
-    - url: /viewpie/viewpie-layout-editor.js
+    - url: /wallvision/wallvision-layout-editor.js
       type: module
-    - url: /viewpie/viewpie-camera-manager.js
+    - url: /wallvision/wallvision-camera-manager.js
       type: module
-    - url: /viewpie/viewpie-view-selector.js
+    - url: /wallvision/wallvision-view-selector.js
       type: module
-    - url: /viewpie/viewpie-system-manager.js
+    - url: /wallvision/wallvision-system-manager.js
       type: module
 ```
 
@@ -85,7 +85,7 @@ flowchart TD
     E -- Нет --> F[Исправить раскладку]
     F --> C
     E -- Да --> G[Сохранить панель]
-    G --> H[Viewpie: Reload config]
+    G --> H[WallVision: Reload config]
 ```
 
 - Размер сетки — квадратный, от **1×1 до 8×8**. Пустые ячейки разрешены.
@@ -93,14 +93,18 @@ flowchart TD
 - Для одной камеры нельзя создавать прямоугольные (2×1, 1×2), Г-образные и другие непрямоугольные области.
 - При удалении используемой камеры редактор предупреждает об этом. После подтверждения её ячейки во всех панелях очищаются, камера удаляется и выполняется `Reload config`.
 
+## Совместимость с существующими установками
+
+Технический домен Home Assistant остаётся `viewpie`: каталог `custom_components/viewpie`, entity IDs, сервисы, URL `/api/viewpie`, Lovelace-типы `custom:viewpie-*` и ресурсы `/wallvision/` используются для новых установок, а прежние URL `/viewpie/` продолжают работать через совместимые загрузчики. Это намеренно — так обновление не создаёт вторую интеграцию и не ломает существующие config entries и панели. Старый префикс имени устройства `Viewpie` также сохраняется, поскольку Home Assistant использует его при формировании entity ID. В интерфейсе интеграции, карточках и документации используется название WallVision.
+
 ## Что потребуется
 
-1. Установленный и запущенный [Viewpie из репозитория Shnyak/viewpie](https://github.com/Shnyak/viewpie).
-2. Доступный из Home Assistant IP-адрес устройства с Viewpie.
-3. HTTP API Viewpie, обычно порт **8080**.
+1. Установленный и запущенный [WallVision из репозитория Shnyak/wallvision](https://github.com/Shnyak/wallvision).
+2. Доступный из Home Assistant IP-адрес устройства с WallVision.
+3. HTTP API WallVision, обычно порт **8080**.
 4. Home Assistant с HACS (для установки рекомендуемым способом).
 
-Сначала установите и настройте Viewpie на устройстве, где подключены ваши камеры. Убедитесь, что API доступен из сети Home Assistant. Не публикуйте API Viewpie напрямую в интернет.
+Сначала установите и настройте WallVision на устройстве, где подключены ваши камеры. Убедитесь, что API доступен из сети Home Assistant. Не публикуйте API WallVision напрямую в интернет.
 
 ## Установка
 
@@ -108,16 +112,16 @@ flowchart TD
 
 1. Откройте **HACS → Integrations**.
 2. Откройте меню **⋮ → Custom repositories**.
-3. Добавьте репозиторий: `https://github.com/Shnyak/home-assistant-viewpie`.
+3. Добавьте репозиторий: `https://github.com/Shnyak/wallvision-home-assistant-integration`.
 4. Выберите категорию **Integration** и нажмите **Add**.
-5. Найдите **Viewpie Camera Wall** и установите интеграцию.
+5. Найдите **WallVision Camera Wall** и установите интеграцию.
 6. Перезапустите Home Assistant.
 
-### 2. Подключить Viewpie
+### 2. Подключить WallVision
 
 1. Откройте **Настройки → Устройства и службы → Добавить интеграцию**.
-2. Найдите **Viewpie**.
-3. Укажите IP-адрес устройства с Viewpie и порт API (по умолчанию `8080`).
+2. Найдите **WallVision**.
+3. Укажите IP-адрес устройства с WallVision и порт API (по умолчанию `8080`).
 4. Если на API настроен ключ доступа, укажите его.
 5. Завершите настройку. Интеграция проверит соединение и добавит устройство.
 
@@ -132,14 +136,14 @@ rows: 2
 columns: 2
 ```
 
-Параметры `rows` и `columns` задают начальный размер; редактор поддерживает квадратные сетки от 1×1 до 8×8. Если настроено несколько устройств Viewpie, укажите `entry_id` нужной записи интеграции.
+Параметры `rows` и `columns` задают начальный размер; редактор поддерживает квадратные сетки от 1×1 до 8×8. Если настроено несколько устройств WallVision, укажите `entry_id` нужной записи интеграции.
 
 Если Lovelace работает в YAML-режиме, автоматически зарегистрировать ресурс нельзя. Добавьте его вручную:
 
 ```yaml
 lovelace:
   resources:
-    - url: /viewpie/viewpie-layout-editor.js
+    - url: /wallvision/wallvision-layout-editor.js
       type: module
 ```
 
@@ -179,9 +183,9 @@ title: Управление
 
 ### Добавление карточек через визуальный интерфейс
 
-В режиме Lovelace Storage откройте dashboard, нажмите **Изменить панель → Добавить карточку** и выберите одну из карточек в разделе Viewpie: **Выбор отображения**, **Управление раскладкой** или **Управление камерами**. Карточка добавляется без ручного YAML. В редакторе карточки можно изменить заголовок и, при необходимости, указать `entry_id` (если настроено несколько устройств Viewpie). Для редактора раскладки также доступны начальные значения строк и столбцов.
+В режиме Lovelace Storage откройте dashboard, нажмите **Изменить панель → Добавить карточку** и выберите одну из карточек в разделе WallVision: **Выбор отображения**, **Управление раскладкой** или **Управление камерами**. Карточка добавляется без ручного YAML. В редакторе карточки можно изменить заголовок и, при необходимости, указать `entry_id` (если настроено несколько устройств WallVision). Для редактора раскладки также доступны начальные значения строк и столбцов.
 
-Интеграция автоматически регистрирует общий визуальный редактор и три карточки в Lovelace Storage. В YAML-режиме ресурсы подключаются вручную; добавьте четыре JavaScript-ресурса, включая `/viewpie/viewpie-card-editor.js`.
+Интеграция автоматически регистрирует общий визуальный редактор и три карточки в Lovelace Storage. В YAML-режиме ресурсы подключаются вручную; добавьте пять JavaScript-ресурсов, включая `/wallvision/wallvision-card-editor.js`.
 
 ### Пример: вывести камеру на весь экран
 
@@ -212,23 +216,23 @@ data:
   url: rtsp://USER:PASSWORD@192.168.1.50:554/stream1
 ```
 
-Для нескольких устройств Viewpie укажите `entry_id` в данных действия. Не размещайте RTSP-логины и пароли в публичных конфигурациях или открытых dashboard.
+Для нескольких устройств WallVision укажите `entry_id` в данных действия. Не размещайте RTSP-логины и пароли в публичных конфигурациях или открытых dashboard.
 
 ## Обновление
 
-Обновляйте **Viewpie Camera Wall** через HACS и перезапускайте Home Assistant после установки обновления. Сам Viewpie на Raspberry Pi — отдельная программа: обновляйте её отдельно по инструкциям [репозитория Viewpie](https://github.com/Shnyak/viewpie). Обновление интеграции не устанавливает и не обновляет Viewpie.
+Обновляйте **WallVision Camera Wall** через HACS и перезапускайте Home Assistant после установки обновления. Сам WallVision на Raspberry Pi — отдельная программа: обновляйте её отдельно по инструкциям [репозитория WallVision](https://github.com/Shnyak/wallvision). Обновление интеграции не устанавливает и не обновляет WallVision.
 
 ## Диагностика
 
-- Проверьте, что Viewpie запущен и доступен с Home Assistant по адресу `http://IP-АДРЕС:8080`.
+- Проверьте, что WallVision запущен и доступен с Home Assistant по адресу `http://IP-АДРЕС:8080`.
 - Убедитесь, что порт API не блокируется firewall.
-- Проверьте, что RTSP-потоки работают непосредственно в Viewpie.
+- Проверьте, что RTSP-потоки работают непосредственно в WallVision.
 - После обновления интеграции перезапустите Home Assistant и обновите страницу браузера.
-- При проблемах приложите журналы Home Assistant и Viewpie к [GitHub Issue](https://github.com/Shnyak/home-assistant-viewpie/issues). Перед публикацией удалите из журналов пароли, токены и приватные адреса.
+- При проблемах приложите журналы Home Assistant и WallVision к [GitHub Issue](https://github.com/Shnyak/wallvision-home-assistant-integration/issues). Перед публикацией удалите из журналов пароли, токены и приватные адреса.
 
 ## Безопасность
 
-Не открывайте HTTP API Viewpie в публичный интернет. Используйте доверенную локальную сеть или защищённый VPN. Храните RTSP-учётные данные и API-ключи в секрете.
+Не открывайте HTTP API WallVision в публичный интернет. Используйте доверенную локальную сеть или защищённый VPN. Храните RTSP-учётные данные и API-ключи в секрете.
 
 ## Лицензия
 

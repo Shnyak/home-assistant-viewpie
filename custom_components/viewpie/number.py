@@ -16,10 +16,10 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .api_client import ViewpieConnectionError
+from .api_client import WallVisionConnectionError
 from .const import DOMAIN
-from .coordinator import ViewpieCoordinator
-from .entity import ViewpieEntity
+from .coordinator import WallVisionCoordinator
+from .entity import WallVisionEntity
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -30,17 +30,17 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up viewpie number entities."""
-    coordinator: ViewpieCoordinator = hass.data[DOMAIN][entry.entry_id].coordinator
+    coordinator: WallVisionCoordinator = hass.data[DOMAIN][entry.entry_id].coordinator
     async_add_entities(
         [
-            ViewpieSpacingNumber(coordinator),
-            ViewpieHardwareDecoderLimitNumber(coordinator),
-            ViewpieFullscreenTimeoutNumber(coordinator),
+            WallVisionSpacingNumber(coordinator),
+            WallVisionHardwareDecoderLimitNumber(coordinator),
+            WallVisionFullscreenTimeoutNumber(coordinator),
         ]
     )
 
 
-class ViewpieNumberBase(ViewpieEntity, NumberEntity):
+class WallVisionNumberBase(WallVisionEntity, NumberEntity):
     """Common behaviour for setting-backed number entities."""
 
     _setting_key: str
@@ -49,7 +49,7 @@ class ViewpieNumberBase(ViewpieEntity, NumberEntity):
     _step_value: float
     _default_value: float
 
-    def __init__(self, coordinator: ViewpieCoordinator) -> None:
+    def __init__(self, coordinator: WallVisionCoordinator) -> None:
         """Initialize the number entity."""
         super().__init__(coordinator)
         self._attr_unique_id = (
@@ -75,13 +75,13 @@ class ViewpieNumberBase(ViewpieEntity, NumberEntity):
             await self.coordinator.async_update_settings(
                 **{self._setting_key: int(value)}
             )
-        except ViewpieConnectionError as err:
+        except WallVisionConnectionError as err:
             raise HomeAssistantError(
                 f"Failed to update {self._setting_key}: {err}"
             ) from err
 
 
-class ViewpieSpacingNumber(ViewpieNumberBase):
+class WallVisionSpacingNumber(WallVisionNumberBase):
     """Spacing (divider thickness) between camera tiles, in pixels."""
 
     _attr_name = "Зазор между камерами"
@@ -94,7 +94,7 @@ class ViewpieSpacingNumber(ViewpieNumberBase):
     _default_value = 1
 
 
-class ViewpieRotationIntervalNumber(ViewpieNumberBase):
+class WallVisionRotationIntervalNumber(WallVisionNumberBase):
     """Automatic camera rotation interval, in seconds."""
 
     _attr_name = "Rotation interval"
@@ -107,7 +107,7 @@ class ViewpieRotationIntervalNumber(ViewpieNumberBase):
     _default_value = 20
 
 
-class ViewpieFullscreenTimeoutNumber(ViewpieNumberBase):
+class WallVisionFullscreenTimeoutNumber(WallVisionNumberBase):
     """Auto-return timeout of fullscreen mode, in seconds."""
 
     _attr_name = "Время показа на весь экран"
@@ -120,7 +120,7 @@ class ViewpieFullscreenTimeoutNumber(ViewpieNumberBase):
     _default_value = 600
 
 
-class ViewpieHardwareDecoderLimitNumber(ViewpieNumberBase):
+class WallVisionHardwareDecoderLimitNumber(WallVisionNumberBase):
     """Maximum number of simultaneous hardware-decoded camera streams."""
 
     _attr_name = "Лимит аппаратных декодеров"
@@ -131,3 +131,11 @@ class ViewpieHardwareDecoderLimitNumber(ViewpieNumberBase):
     _max_value = 16
     _step_value = 1
     _default_value = 6
+
+
+# Legacy Python names retained for integrations that import these classes.
+ViewpieNumberBase = WallVisionNumberBase
+ViewpieSpacingNumber = WallVisionSpacingNumber
+ViewpieRotationIntervalNumber = WallVisionRotationIntervalNumber
+ViewpieFullscreenTimeoutNumber = WallVisionFullscreenTimeoutNumber
+ViewpieHardwareDecoderLimitNumber = WallVisionHardwareDecoderLimitNumber

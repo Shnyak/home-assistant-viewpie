@@ -74,9 +74,20 @@ async def test_camera_snapshot_proxy_selects_explicit_entry(hass: HomeAssistant,
     assert response.status == 404
     mock_client.get_camera_snapshot.assert_not_awaited()
 
+async def test_migration_updates_display_title_and_preserves_legacy_domain(hass: HomeAssistant, mock_client):
+    entry = await _add_entry(hass)
+    from custom_components.viewpie import async_migrate_entry
+
+    hass.config_entries.async_update_entry(entry, title="Viewpie (viewpi)", version=1)
+    assert await async_migrate_entry(hass, entry)
+    assert entry.domain == DOMAIN
+    assert entry.title == "WallVision (viewpi)"
+    assert entry.version == 2
+
+
 async def test_config_flow_success(hass: HomeAssistant, mock_client):
     entry = await _add_entry(hass)
-    assert entry.title == "Viewpie (viewpi)"
+    assert entry.title == "WallVision (viewpi)"
     assert entry.data[CONF_HOST] == "viewpi"
     # Coordinator did a first refresh and platforms were set up
     mock_client.get_status.assert_awaited()
@@ -113,7 +124,7 @@ async def test_entities_states(hass: HomeAssistant, mock_client):
 
     sw = states[screen_entity_id]
     # The switch represents the physical screen: on = screen on,
-    # off = screen off (paused in the Viewpie API).
+    # off = screen off (paused in the WallVision API).
     assert sw.state == "on"
     await hass.services.async_call(
         "switch", "turn_off", {"entity_id": sw.entity_id}, blocking=True

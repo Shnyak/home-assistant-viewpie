@@ -1,5 +1,5 @@
 """
-Viewpie Home Assistant integration constants.
+WallVision Home Assistant integration constants.
 SPDX-License-Identifier: Apache-2.0
 """
 from __future__ import annotations

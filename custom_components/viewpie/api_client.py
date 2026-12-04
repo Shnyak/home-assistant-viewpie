@@ -36,7 +36,7 @@ from .const import (
 _LOGGER = logging.getLogger(__name__)
 
 
-class ViewpieConnectionError(Exception):
+class WallVisionConnectionError(Exception):
     """Raised when the viewpie device cannot be reached or returns an error."""
 
 
@@ -44,7 +44,7 @@ def _is_valid_jpeg_snapshot(data: bytes) -> bool:
     """Return whether a payload has the JPEG SOI and EOI marker bytes."""
     return len(data) >= 4 and data[:2] == bytes((0xFF, 0xD8)) and data[-2:] == bytes((0xFF, 0xD9))
 
-class ViewpieApiClient:
+class WallVisionApiClient:
     """Async HTTP client for the modified viewpie REST API."""
 
     def __init__(
@@ -135,26 +135,26 @@ class ViewpieApiClient:
                             "viewpie request rejected (%s %s): HTTP %s: %s",
                             method, url, response.status, detail or response.reason,
                         )
-                    raise ViewpieConnectionError(
-                        f"Viewpie returned HTTP {response.status}: {detail or response.reason}"
+                    raise WallVisionConnectionError(
+                        f"WallVision returned HTTP {response.status}: {detail or response.reason}"
                     )
                 return json.loads(text) if text else {}
         except aiohttp.ClientError as err:
             _LOGGER.error("viewpie request failed (%s %s): %s", method, url, err)
-            raise ViewpieConnectionError(f"Request to {url} failed: {err}") from err
+            raise WallVisionConnectionError(f"Request to {url} failed: {err}") from err
         except (json.JSONDecodeError, ValueError) as err:
             _LOGGER.error("viewpie returned invalid JSON (%s %s): %s", method, url, err)
-            raise ViewpieConnectionError(f"Invalid JSON response from {url}: {err}") from err
+            raise WallVisionConnectionError(f"Invalid JSON response from {url}: {err}") from err
         except TimeoutError as err:
             _LOGGER.error("viewpie request timed out (%s %s)", method, url)
-            raise ViewpieConnectionError(f"Request to {url} timed out") from err
+            raise WallVisionConnectionError(f"Request to {url} timed out") from err
 
     async def get_status(self) -> dict[str, Any]:
         result = await self._request("GET", API_STATUS)
         return result if isinstance(result, dict) else {}
 
     async def check_update(self) -> dict[str, Any]:
-        """Fetch latest architecture-matched Viewpie release metadata."""
+        """Fetch latest architecture-matched WallVision release metadata."""
         result = await self._request("GET", API_UPDATE_CHECK)
         return result if isinstance(result, dict) else {}
 
@@ -172,22 +172,22 @@ class ViewpieApiClient:
             ) as response:
                 if response.status >= 400:
                     detail = (await response.text()).strip()
-                    raise ViewpieConnectionError(
-                        f"Viewpie snapshot request returned HTTP {response.status}: {detail[:400]}"
+                    raise WallVisionConnectionError(
+                        f"WallVision snapshot request returned HTTP {response.status}: {detail[:400]}"
                     )
                 content_type = response.headers.get("Content-Type", "").split(";", 1)[0].lower()
                 if content_type != "image/jpeg":
-                    raise ViewpieConnectionError(
-                        f"Viewpie snapshot endpoint returned unexpected content type: {content_type or 'missing'}"
+                    raise WallVisionConnectionError(
+                        f"WallVision snapshot endpoint returned unexpected content type: {content_type or 'missing'}"
                     )
                 data = await response.read()
                 if not _is_valid_jpeg_snapshot(data):
-                    raise ViewpieConnectionError("Viewpie returned an invalid JPEG snapshot")
+                    raise WallVisionConnectionError("WallVision returned an invalid JPEG snapshot")
                 return data
         except aiohttp.ClientError as err:
-            raise ViewpieConnectionError(f"Snapshot request to {url} failed: {err}") from err
+            raise WallVisionConnectionError(f"Snapshot request to {url} failed: {err}") from err
         except TimeoutError as err:
-            raise ViewpieConnectionError(f"Snapshot request to {url} timed out") from err
+            raise WallVisionConnectionError(f"Snapshot request to {url} timed out") from err
     async def get_update_status(self) -> dict[str, Any]:
         """Fetch the current updater phase and bounded diagnostic journal."""
         result = await self._request("GET", API_UPDATE_STATUS)
@@ -322,5 +322,10 @@ class ViewpieApiClient:
         try:
             await self.get_status()
             return True
-        except ViewpieConnectionError:
+        except WallVisionConnectionError:
             return False
+
+
+# Legacy Python names retained for integrations that import these classes.
+ViewpieConnectionError = WallVisionConnectionError
+ViewpieApiClient = WallVisionApiClient

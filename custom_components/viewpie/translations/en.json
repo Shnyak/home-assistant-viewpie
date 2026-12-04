@@ -2,19 +2,19 @@
   "config": {
     "step": {
       "user": {
-        "title": "Connect to Viewpie",
-        "description": "Enter the address and the token printed by the Viewpie installer. The same token protects the complete HTTP API, restart and verified updates.",
+        "title": "Connect to WallVision",
+        "description": "Enter the address and the token printed by the WallVision installer. The same token protects the complete HTTP API, restart and verified updates.",
         "data": {
           "host": "IP address or hostname",
           "port": "Port",
           "api_key": "API token (if not using the restart token)",
-          "restart_token": "Viewpie service token"
+          "restart_token": "WallVision service token"
         }
       }
     },
     "error": {
       "cannot_connect": "Failed to connect to the device",
-      "missing_api_token": "Enter the token printed by the Viewpie installer",
+      "missing_api_token": "Enter the token printed by the WallVision installer",
       "unknown": "Unknown error"
     },
     "abort": {
@@ -24,8 +24,8 @@
   "options": {
     "step": {
       "init": {
-        "title": "Viewpie service token",
-        "description": "Set the service token used for the complete Viewpie API and Raspberry Pi restart.",
+        "title": "WallVision service token",
+        "description": "Set the service token used for the complete WallVision API and Raspberry Pi restart.",
         "data": {
           "restart_token": "Restart token"
         }

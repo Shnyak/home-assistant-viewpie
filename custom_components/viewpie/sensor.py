@@ -22,8 +22,8 @@ from homeassistant.helpers.entity import slugify
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import DOMAIN
-from .coordinator import ViewpieCoordinator
-from .entity import ViewpieEntity
+from .coordinator import WallVisionCoordinator
+from .entity import WallVisionEntity
 from .update_utils import BOOTSTRAP_COMMAND, requires_bootstrap
 
 _LOGGER = logging.getLogger(__name__)
@@ -34,28 +34,28 @@ async def async_setup_entry(
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Set up viewpie sensor entities."""
-    coordinator: ViewpieCoordinator = hass.data[DOMAIN][entry.entry_id].coordinator
+    """Set up WallVision sensor entities."""
+    coordinator: WallVisionCoordinator = hass.data[DOMAIN][entry.entry_id].coordinator
     cameras = coordinator.data.get("cameras", []) if coordinator.data else []
     async_add_entities(
         [
-            ViewpieCpuTempSensor(coordinator),
-            ViewpieCpuLoadSensor(coordinator),
-            ViewpieLoadAverageSensor(coordinator),
-            ViewpieActiveStreamsSensor(coordinator),
-            ViewpieUptimeSensor(coordinator),
-            ViewpieActivePanelSensor(coordinator),
-            ViewpieSoftwareVersionSensor(coordinator),
-            ViewpieSoftwareBuildDateSensor(coordinator),
-            ViewpieLatestVersionSensor(coordinator),
-            ViewpieUpdateAvailableSensor(coordinator),
-            ViewpieUpdateJournalSensor(coordinator),
-            ViewpieDecoderStatusSensor(coordinator),
-            ViewpieHardwareDecoderCountSensor(coordinator),
-            ViewpieSoftwareDecoderCountSensor(coordinator),
-            ViewpieUnknownDecoderCountSensor(coordinator),
+            WallVisionCpuTempSensor(coordinator),
+            WallVisionCpuLoadSensor(coordinator),
+            WallVisionLoadAverageSensor(coordinator),
+            WallVisionActiveStreamsSensor(coordinator),
+            WallVisionUptimeSensor(coordinator),
+            WallVisionActivePanelSensor(coordinator),
+            WallVisionSoftwareVersionSensor(coordinator),
+            WallVisionSoftwareBuildDateSensor(coordinator),
+            WallVisionLatestVersionSensor(coordinator),
+            WallVisionUpdateAvailableSensor(coordinator),
+            WallVisionUpdateJournalSensor(coordinator),
+            WallVisionDecoderStatusSensor(coordinator),
+            WallVisionHardwareDecoderCountSensor(coordinator),
+            WallVisionSoftwareDecoderCountSensor(coordinator),
+            WallVisionUnknownDecoderCountSensor(coordinator),
             *[
-                ViewpieCameraDecoderSensor(coordinator, camera)
+                WallVisionCameraDecoderSensor(coordinator, camera)
                 for camera in cameras
                 if isinstance(camera, str) and camera
             ],
@@ -63,13 +63,13 @@ async def async_setup_entry(
     )
 
 
-class ViewpieSensorBase(ViewpieEntity, SensorEntity):
+class WallVisionSensorBase(WallVisionEntity, SensorEntity):
     """Base sensor reading a single key from the status payload."""
 
     _key: str
     _default: Any = None
 
-    def __init__(self, coordinator: ViewpieCoordinator) -> None:
+    def __init__(self, coordinator: WallVisionCoordinator) -> None:
         """Initialize the sensor."""
         super().__init__(coordinator)
         self._attr_unique_id = f"{coordinator.entry.entry_id}_{self._key}"
@@ -82,8 +82,8 @@ class ViewpieSensorBase(ViewpieEntity, SensorEntity):
         return self.status.get(self._key, self._default)
 
 
-class ViewpieCpuTempSensor(ViewpieSensorBase):
-    """CPU temperature of the Raspberry Pi running viewpie."""
+class WallVisionCpuTempSensor(WallVisionSensorBase):
+    """CPU temperature of the Raspberry Pi running WallVision."""
 
     _attr_name = "CPU temperature"
     _attr_device_class = SensorDeviceClass.TEMPERATURE
@@ -92,7 +92,7 @@ class ViewpieCpuTempSensor(ViewpieSensorBase):
     _key = "cpu_temp_c"
 
 
-class ViewpieCpuLoadSensor(ViewpieSensorBase):
+class WallVisionCpuLoadSensor(WallVisionSensorBase):
     """CPU busy percentage on the Raspberry Pi."""
 
     _attr_name = "CPU usage"
@@ -103,7 +103,7 @@ class ViewpieCpuLoadSensor(ViewpieSensorBase):
     _key = "cpu_load_percent"
 
 
-class ViewpieLoadAverageSensor(ViewpieSensorBase):
+class WallVisionLoadAverageSensor(WallVisionSensorBase):
     """One-minute Linux load average."""
 
     _attr_name = "Load average (1m)"
@@ -113,7 +113,7 @@ class ViewpieLoadAverageSensor(ViewpieSensorBase):
     _key = "load_average_1m"
 
 
-class ViewpieActiveStreamsSensor(ViewpieSensorBase):
+class WallVisionActiveStreamsSensor(WallVisionSensorBase):
     """Number of streams currently decoding frames."""
 
     _attr_name = "Active streams"
@@ -134,7 +134,7 @@ class ViewpieActiveStreamsSensor(ViewpieSensorBase):
         return self.status.get(self._key, self._default)
 
 
-class ViewpieUptimeSensor(ViewpieSensorBase):
+class WallVisionUptimeSensor(WallVisionSensorBase):
     """Device uptime in seconds."""
 
     _attr_name = "Uptime"
@@ -146,7 +146,7 @@ class ViewpieUptimeSensor(ViewpieSensorBase):
     _default = 0
 
 
-class ViewpieActivePanelSensor(ViewpieSensorBase):
+class WallVisionActivePanelSensor(WallVisionSensorBase):
     """Name of the currently active panel/scene."""
 
     _attr_name = "Active panel"
@@ -154,24 +154,24 @@ class ViewpieActivePanelSensor(ViewpieSensorBase):
     _key = "active_panel_name"
 
 
-class ViewpieSoftwareVersionSensor(ViewpieSensorBase):
-    """Installed Viewpie software version reported by the device API."""
+class WallVisionSoftwareVersionSensor(WallVisionSensorBase):
+    """Installed WallVision software version reported by the device API."""
 
     _attr_name = "Software version"
     _attr_icon = "mdi:package-variant"
     _key = "software_version"
 
 
-class ViewpieSoftwareBuildDateSensor(ViewpieSensorBase):
-    """Source build date of the installed Viewpie binary, not install time."""
+class WallVisionSoftwareBuildDateSensor(WallVisionSensorBase):
+    """Source build date of the installed WallVision binary, not install time."""
 
     _attr_name = "Software build date"
     _attr_icon = "mdi:calendar-check"
     _key = "software_build_date"
 
 
-def _decoder_entries(coordinator: ViewpieCoordinator) -> list[dict[str, Any]]:
-    """Return validated per-camera decoder telemetry from Viewpie."""
+def _decoder_entries(coordinator: WallVisionCoordinator) -> list[dict[str, Any]]:
+    """Return validated per-camera decoder telemetry from WallVision."""
     status = (coordinator.data or {}).get("decoder_status", [])
     if not isinstance(status, list):
         return []
@@ -181,7 +181,7 @@ def _decoder_entries(coordinator: ViewpieCoordinator) -> list[dict[str, Any]]:
     ]
 
 
-def _decoder_counts(coordinator: ViewpieCoordinator) -> dict[str, int]:
+def _decoder_counts(coordinator: WallVisionCoordinator) -> dict[str, int]:
     """Count cameras currently producing frames through each decoder path."""
     entries = _decoder_entries(coordinator)
     active = [item for item in entries if item.get("state") == "active"]
@@ -200,13 +200,13 @@ def _decoder_counts(coordinator: ViewpieCoordinator) -> dict[str, int]:
     }
 
 
-class ViewpieDecoderStatusSensor(ViewpieEntity, SensorEntity):
+class WallVisionDecoderStatusSensor(WallVisionEntity, SensorEntity):
     """Summary of actual decoder paths, with details for every camera."""
 
     _attr_name = "Decoder status"
     _attr_icon = "mdi:chip"
 
-    def __init__(self, coordinator: ViewpieCoordinator) -> None:
+    def __init__(self, coordinator: WallVisionCoordinator) -> None:
         super().__init__(coordinator)
         self._attr_unique_id = f"{coordinator.entry.entry_id}_decoder_status"
 
@@ -243,13 +243,13 @@ class ViewpieDecoderStatusSensor(ViewpieEntity, SensorEntity):
         }
 
 
-class ViewpieDecoderCountSensor(ViewpieEntity, SensorEntity):
+class WallVisionDecoderCountSensor(WallVisionEntity, SensorEntity):
     """Base class for live hardware/software decoder counts."""
 
     _attr_state_class = SensorStateClass.MEASUREMENT
     _mode: str
 
-    def __init__(self, coordinator: ViewpieCoordinator) -> None:
+    def __init__(self, coordinator: WallVisionCoordinator) -> None:
         super().__init__(coordinator)
         self._attr_unique_id = f"{coordinator.entry.entry_id}_decoder_{self._mode}"
 
@@ -258,30 +258,30 @@ class ViewpieDecoderCountSensor(ViewpieEntity, SensorEntity):
         return _decoder_counts(self.coordinator)[self._mode]
 
 
-class ViewpieHardwareDecoderCountSensor(ViewpieDecoderCountSensor):
+class WallVisionHardwareDecoderCountSensor(WallVisionDecoderCountSensor):
     _attr_name = "Hardware decoders"
     _attr_icon = "mdi:chip"
     _mode = "hardware"
 
 
-class ViewpieSoftwareDecoderCountSensor(ViewpieDecoderCountSensor):
+class WallVisionSoftwareDecoderCountSensor(WallVisionDecoderCountSensor):
     _attr_name = "Software decoders"
     _attr_icon = "mdi:cpu-64-bit"
     _mode = "software"
 
 
-class ViewpieUnknownDecoderCountSensor(ViewpieDecoderCountSensor):
+class WallVisionUnknownDecoderCountSensor(WallVisionDecoderCountSensor):
     _attr_name = "Unknown decoder status"
     _attr_icon = "mdi:help-circle-outline"
     _mode = "unknown"
 
 
-class ViewpieCameraDecoderSensor(ViewpieEntity, SensorEntity):
+class WallVisionCameraDecoderSensor(WallVisionEntity, SensorEntity):
     """Actual decoder and runtime state for one configured camera."""
 
     _attr_icon = "mdi:video-wireless"
 
-    def __init__(self, coordinator: ViewpieCoordinator, camera: str) -> None:
+    def __init__(self, coordinator: WallVisionCoordinator, camera: str) -> None:
         super().__init__(coordinator)
         self._camera = camera
         self._attr_name = f"{camera} decoder"
@@ -315,7 +315,7 @@ class ViewpieCameraDecoderSensor(ViewpieEntity, SensorEntity):
         }
 
 
-class ViewpieLatestVersionSensor(ViewpieSensorBase):
+class WallVisionLatestVersionSensor(WallVisionSensorBase):
     """Latest compatible release discovered by an explicit update check."""
 
     _attr_name = "Latest version"
@@ -324,7 +324,7 @@ class ViewpieLatestVersionSensor(ViewpieSensorBase):
     _default = "Не проверено"
 
 
-class ViewpieUpdateAvailableSensor(ViewpieSensorBase):
+class WallVisionUpdateAvailableSensor(WallVisionSensorBase):
     """Whether a newer compatible release is available."""
 
     _attr_name = "Update available"
@@ -365,13 +365,13 @@ class ViewpieUpdateAvailableSensor(ViewpieSensorBase):
         }
 
 
-class ViewpieUpdateJournalSensor(ViewpieEntity, SensorEntity):
+class WallVisionUpdateJournalSensor(WallVisionEntity, SensorEntity):
     """Current update phase and copyable diagnostic journal."""
 
     _attr_name = "Update process"
     _attr_icon = "mdi:console"
 
-    def __init__(self, coordinator: ViewpieCoordinator) -> None:
+    def __init__(self, coordinator: WallVisionCoordinator) -> None:
         super().__init__(coordinator)
         self._attr_unique_id = f"{coordinator.entry.entry_id}_update_journal"
 
@@ -406,3 +406,24 @@ class ViewpieUpdateJournalSensor(ViewpieEntity, SensorEntity):
             "log": update.get("log", ""),
             "viewpie_entry_id": self.coordinator.entry.entry_id,
         }
+
+
+# Legacy Python names retained for integrations that import these classes.
+ViewpieSensorBase = WallVisionSensorBase
+ViewpieCpuTempSensor = WallVisionCpuTempSensor
+ViewpieCpuLoadSensor = WallVisionCpuLoadSensor
+ViewpieLoadAverageSensor = WallVisionLoadAverageSensor
+ViewpieActiveStreamsSensor = WallVisionActiveStreamsSensor
+ViewpieUptimeSensor = WallVisionUptimeSensor
+ViewpieActivePanelSensor = WallVisionActivePanelSensor
+ViewpieSoftwareVersionSensor = WallVisionSoftwareVersionSensor
+ViewpieSoftwareBuildDateSensor = WallVisionSoftwareBuildDateSensor
+ViewpieDecoderStatusSensor = WallVisionDecoderStatusSensor
+ViewpieDecoderCountSensor = WallVisionDecoderCountSensor
+ViewpieHardwareDecoderCountSensor = WallVisionHardwareDecoderCountSensor
+ViewpieSoftwareDecoderCountSensor = WallVisionSoftwareDecoderCountSensor
+ViewpieUnknownDecoderCountSensor = WallVisionUnknownDecoderCountSensor
+ViewpieCameraDecoderSensor = WallVisionCameraDecoderSensor
+ViewpieLatestVersionSensor = WallVisionLatestVersionSensor
+ViewpieUpdateAvailableSensor = WallVisionUpdateAvailableSensor
+ViewpieUpdateJournalSensor = WallVisionUpdateJournalSensor

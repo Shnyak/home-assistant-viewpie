@@ -15,13 +15,18 @@ def auto_enable_custom_integrations(enable_custom_integrations):
 @pytest.fixture(name="mock_client")
 def mock_client_fixture():
     """Patch ViewpieApiClient with an async mock (no real sessions created)."""
+    from contextlib import ExitStack
     from unittest.mock import AsyncMock, patch
 
     def _factory(host, port, api_key=None, session=None):
         """Return a shared mock for every configured host."""
         return inst
 
-    with patch("custom_components.viewpie.ViewpieApiClient", side_effect=_factory) as cls:
+    with ExitStack() as stack:
+        cls = stack.enter_context(
+            patch("custom_components.viewpie.WallVisionApiClient", side_effect=_factory)
+        )
+        stack.enter_context(patch("custom_components.viewpie.ViewpieApiClient", new=cls))
         inst = cls.return_value
         inst.async_init = AsyncMock()
         inst.async_close = AsyncMock()

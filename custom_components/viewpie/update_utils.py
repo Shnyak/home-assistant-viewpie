@@ -1,4 +1,4 @@
-"""Bootstrap compatibility helpers for legacy Viewpie updater versions."""
+"""Bootstrap compatibility helpers for legacy WallVision updater versions."""
 
 import re
 

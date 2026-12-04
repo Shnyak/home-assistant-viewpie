@@ -1,5 +1,5 @@
 """
-Viewpie Home Assistant entities.
+WallVision Home Assistant entities.
 SPDX-License-Identifier: Apache-2.0
 """
 from __future__ import annotations
@@ -9,15 +9,15 @@ from homeassistant.helpers.entity import slugify
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import CONF_HOST, CONF_PORT, DEFAULT_NAME, DEFAULT_PORT, DOMAIN
-from .coordinator import ViewpieCoordinator
+from .coordinator import WallVisionCoordinator
 
 
-class ViewpieEntity(CoordinatorEntity[ViewpieCoordinator]):
-    """Base entity shared by all Viewpie platforms."""
+class WallVisionEntity(CoordinatorEntity[WallVisionCoordinator]):
+    """Base entity shared by all WallVision platforms."""
 
     _attr_has_entity_name = True
 
-    def __init__(self, coordinator: ViewpieCoordinator) -> None:
+    def __init__(self, coordinator: WallVisionCoordinator) -> None:
         super().__init__(coordinator)
         host = coordinator.entry.data.get(CONF_HOST, "viewpie")
         self._host = host
@@ -46,8 +46,8 @@ class ViewpieEntity(CoordinatorEntity[ViewpieCoordinator]):
         device_info: dict[str, object] = {
             "identifiers": {(DOMAIN, self.coordinator.entry.entry_id)},
             "name": f"{DEFAULT_NAME} ({self._host})",
-            "manufacturer": "Viewpie",
-            "model": "Viewpie camera wall",
+            "manufacturer": "WallVision",
+            "model": "WallVision camera wall",
             "configuration_url": f"http://{self._host}:{self._port}",
         }
         if software_version:
@@ -58,3 +58,7 @@ class ViewpieEntity(CoordinatorEntity[ViewpieCoordinator]):
     def status(self) -> dict:
         """Latest status payload."""
         return self.coordinator.data or {}
+
+
+# Legacy Python names retained for integrations that import these classes.
+ViewpieEntity = WallVisionEntity

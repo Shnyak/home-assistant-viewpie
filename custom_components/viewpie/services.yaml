@@ -54,7 +54,7 @@ set_spacing:
 
 manage_camera:
   name: Manage camera
-  description: Add, update, or delete a camera. On deletion, cells using it are cleared in all panels and Viewpie config is reloaded.
+  description: Add, update, or delete a camera. On deletion, cells using it are cleared in all panels and WallVision config is reloaded.
   fields:
     operation:
       required: true
@@ -145,7 +145,7 @@ manage_panel:
 
 reorder_panels:
   name: Reorder panels
-  description: Persist the display order of every configured Viewpie panel.
+  description: Persist the display order of every configured WallVision panel.
   fields:
     order:
       required: true

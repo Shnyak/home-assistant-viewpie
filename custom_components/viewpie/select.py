@@ -17,10 +17,10 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .api_client import ViewpieConnectionError
+from .api_client import WallVisionConnectionError
 from .const import DOMAIN, OPTION_GRID
-from .coordinator import ViewpieCoordinator
-from .entity import ViewpieEntity
+from .coordinator import WallVisionCoordinator
+from .entity import WallVisionEntity
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -31,13 +31,13 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up viewpie select entities."""
-    coordinator: ViewpieCoordinator = hass.data[DOMAIN][entry.entry_id].coordinator
+    coordinator: WallVisionCoordinator = hass.data[DOMAIN][entry.entry_id].coordinator
     async_add_entities(
         [
-            ViewpiePanelSelect(coordinator),
-            ViewpieFullscreenSelect(coordinator),
-            ViewpieStartupPanelSelect(coordinator),
-            ViewpieScreenBootModeSelect(coordinator),
+            WallVisionPanelSelect(coordinator),
+            WallVisionFullscreenSelect(coordinator),
+            WallVisionStartupPanelSelect(coordinator),
+            WallVisionScreenBootModeSelect(coordinator),
         ]
     )
 
@@ -59,7 +59,7 @@ class _LastOption(ExtraStoredData):
         return cls(serialized.get("option"))
 
 
-class ViewpieSelectBase(ViewpieEntity, RestoreEntity, SelectEntity):
+class WallVisionSelectBase(WallVisionEntity, RestoreEntity, SelectEntity):
     """Common logic for viewpie select entities.
 
     ``options`` is a *cached property* in Home Assistant's select component,
@@ -69,7 +69,7 @@ class ViewpieSelectBase(ViewpieEntity, RestoreEntity, SelectEntity):
     keeps a sensible state even while the device is temporarily unavailable.
     """
 
-    def __init__(self, coordinator: ViewpieCoordinator) -> None:
+    def __init__(self, coordinator: WallVisionCoordinator) -> None:
         """Initialize the base select entity."""
         super().__init__(coordinator)
         self._base_unique_id = coordinator.entry.entry_id
@@ -103,7 +103,7 @@ class ViewpieSelectBase(ViewpieEntity, RestoreEntity, SelectEntity):
             attrs["current_option"] = current
         # Sanitized layout metadata enables the Lovelace editor to load panels.
         # Do not expose camera URLs or credentials through entity attributes.
-        if isinstance(self, ViewpiePanelSelect):
+        if isinstance(self, WallVisionPanelSelect):
             attrs["panel_details"] = self.status.get("panel_details", {})
         return attrs
 
@@ -150,13 +150,13 @@ class ViewpieSelectBase(ViewpieEntity, RestoreEntity, SelectEntity):
         self._last_option = option
 
 
-class ViewpiePanelSelect(ViewpieSelectBase):
+class WallVisionPanelSelect(WallVisionSelectBase):
     """Select the active panel (scene)."""
 
     _attr_name = "Выбор панели"
     _attr_icon = "mdi:view-dashboard"
 
-    def __init__(self, coordinator: ViewpieCoordinator) -> None:
+    def __init__(self, coordinator: WallVisionCoordinator) -> None:
         """Initialize the panel select."""
         super().__init__(coordinator)
         self._attr_unique_id = f"{self._base_unique_id}_panel"
@@ -181,20 +181,20 @@ class ViewpiePanelSelect(ViewpieSelectBase):
         """Activate the chosen panel."""
         try:
             await self.coordinator.async_activate_panel(option)
-        except ViewpieConnectionError as err:
+        except WallVisionConnectionError as err:
             raise HomeAssistantError(
                 f"Failed to activate panel '{option}': {err}"
             ) from err
         self._record_selection(option)
 
 
-class ViewpieFullscreenSelect(ViewpieSelectBase):
+class WallVisionFullscreenSelect(WallVisionSelectBase):
     """Select a camera to display full-screen, or return to grid."""
 
     _attr_name = "Полноэкранная камера"
     _attr_icon = "mdi:fullscreen"
 
-    def __init__(self, coordinator: ViewpieCoordinator) -> None:
+    def __init__(self, coordinator: WallVisionCoordinator) -> None:
         """Initialize the fullscreen select."""
         super().__init__(coordinator)
         self._attr_unique_id = f"{self._base_unique_id}_fullscreen"
@@ -219,20 +219,20 @@ class ViewpieFullscreenSelect(ViewpieSelectBase):
                 await self.coordinator.async_grid()
             else:
                 await self.coordinator.async_fullscreen(option)
-        except ViewpieConnectionError as err:
+        except WallVisionConnectionError as err:
             raise HomeAssistantError(
                 f"Failed to switch view to '{option}': {err}"
             ) from err
         self._record_selection(option)
 
 
-class ViewpieStartupPanelSelect(ViewpieSelectBase):
-    """Choose the panel Viewpie activates after its next process/system start."""
+class WallVisionStartupPanelSelect(WallVisionSelectBase):
+    """Choose the panel WallVision activates after its next process/system start."""
 
     _attr_name = "Стартовая панель"
     _attr_icon = "mdi:home-map-marker"
 
-    def __init__(self, coordinator: ViewpieCoordinator) -> None:
+    def __init__(self, coordinator: WallVisionCoordinator) -> None:
         super().__init__(coordinator)
         self._attr_unique_id = f"{self._base_unique_id}_startup_panel"
 
@@ -257,15 +257,15 @@ class ViewpieStartupPanelSelect(ViewpieSelectBase):
             raise HomeAssistantError(f"Unknown startup panel: {option}")
         try:
             await self.coordinator.async_update_settings(startup_panel=option)
-        except ViewpieConnectionError as err:
+        except WallVisionConnectionError as err:
             raise HomeAssistantError(
                 f"Failed to set startup panel '{option}': {err}"
             ) from err
 
 
 
-class ViewpieScreenBootModeSelect(ViewpieSelectBase):
-    """Choose how the physical display behaves after Viewpie/system startup."""
+class WallVisionScreenBootModeSelect(WallVisionSelectBase):
+    """Choose how the physical display behaves after WallVision/system startup."""
 
     _attr_name = "Поведение экрана после подачи питания"
     _attr_icon = "mdi:power-settings"
@@ -277,7 +277,7 @@ class ViewpieScreenBootModeSelect(ViewpieSelectBase):
     }
     _LABELS = {value: label for label, value in _OPTIONS.items()}
 
-    def __init__(self, coordinator: ViewpieCoordinator) -> None:
+    def __init__(self, coordinator: WallVisionCoordinator) -> None:
         super().__init__(coordinator)
         self._attr_unique_id = f"{self._base_unique_id}_screen_boot_mode"
 
@@ -302,7 +302,15 @@ class ViewpieScreenBootModeSelect(ViewpieSelectBase):
             raise HomeAssistantError(f"Unknown screen power mode: {option}")
         try:
             await self.coordinator.async_update_settings(screen_boot_mode=mode)
-        except ViewpieConnectionError as err:
+        except WallVisionConnectionError as err:
             raise HomeAssistantError(
                 f"Failed to update screen power mode: {err}"
             ) from err
+
+
+# Legacy Python names retained for integrations that import these classes.
+ViewpieSelectBase = WallVisionSelectBase
+ViewpiePanelSelect = WallVisionPanelSelect
+ViewpieFullscreenSelect = WallVisionFullscreenSelect
+ViewpieStartupPanelSelect = WallVisionStartupPanelSelect
+ViewpieScreenBootModeSelect = WallVisionScreenBootModeSelect

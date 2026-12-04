@@ -16,9 +16,9 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.data_entry_flow import FlowResult
 
 # Imported via the package ``__init__`` so that patching the module-level
-# attribute ``custom_components.viewpie.ViewpieApiClient`` takes effect for
+# attribute ``custom_components.viewpie.WallVisionApiClient`` takes effect for
 # the config flow as well (single lookup point for the whole integration).
-from . import ViewpieApiClient
+from . import WallVisionApiClient
 from .const import (
     CONF_API_KEY,
     CONF_RESTART_TOKEN,
@@ -49,15 +49,15 @@ async def validate_input(
 
     The client is looked up through the module attribute at call time so
     that tests (and other integrations) can patch
-    ``custom_components.viewpie.ViewpieApiClient`` and have the config
+    ``custom_components.viewpie.WallVisionApiClient`` and have the config
     flow use the patched class as well.
 
-    Raises :class:`ViewpieConnectionError` when the device is unreachable.
+    Raises :class:`WallVisionConnectionError` when the device is unreachable.
     """
     # Resolve through the package attribute at call time so patches apply.
     import custom_components.viewpie as vp
 
-    client = vp.ViewpieApiClient(host, port, api_key or None)
+    client = vp.WallVisionApiClient(host, port, api_key or None)
     await client.async_init()
     try:
         status = await client.get_status()
@@ -66,10 +66,10 @@ async def validate_input(
         await client.async_close()
 
 
-class ViewpieConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
-    """Handle a config flow for Viewpie."""
+class WallVisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
+    """Handle a config flow for WallVision."""
 
-    VERSION = 1
+    VERSION = 2
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
@@ -95,13 +95,13 @@ class ViewpieConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     await validate_input(host, port, auth_token)
             except Exception:  # noqa: BLE001 - map any failure to UI error
                 _LOGGER.exception(
-                    "Could not connect to viewpie at %s:%s", host, port
+                    "Could not connect to WallVision at %s:%s", host, port
                 )
                 errors["base"] = "cannot_connect"
             else:
                 if auth_token:
                     return self.async_create_entry(
-                        title=f"Viewpie ({host})",
+                        title=f"WallVision ({host})",
                         data={
                             CONF_HOST: host,
                             CONF_PORT: port,
@@ -120,10 +120,10 @@ class ViewpieConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     
     @staticmethod
     def async_get_options_flow(config_entry: ConfigEntry):
-        return ViewpieOptionsFlow()
+        return WallVisionOptionsFlow()
 
 
-class ViewpieOptionsFlow(config_entries.OptionsFlow):
+class WallVisionOptionsFlow(config_entries.OptionsFlow):
     """Configure the shared service token used by all API requests and restart."""
 
     async def async_step_init(
@@ -142,3 +142,8 @@ class ViewpieOptionsFlow(config_entries.OptionsFlow):
             }),
         )
 
+
+
+# Legacy Python names retained for integrations that import these classes.
+ViewpieConfigFlow = WallVisionConfigFlow
+ViewpieOptionsFlow = WallVisionOptionsFlow

@@ -24,7 +24,7 @@ from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import config_validation as cv
 
-from .api_client import ViewpieApiClient as _ViewpieApiClient, ViewpieConnectionError
+from .api_client import WallVisionApiClient as _WallVisionApiClient, WallVisionConnectionError
 from .const import (
     ATTR_CAMERA,
     ATTR_DURATION,
@@ -42,12 +42,12 @@ from .const import (
     SERVICE_SET_SPACING,
     SERVICE_SWITCH_PANEL,
 )
-from .coordinator import ViewpieCoordinator
+from .coordinator import WallVisionCoordinator
 
 _LOGGER = logging.getLogger(__name__)
 
 
-class ViewpieCameraSnapshotView(HomeAssistantView):
+class WallVisionCameraSnapshotView(HomeAssistantView):
     """Authenticated Home Assistant proxy for one-shot camera JPEG snapshots."""
 
     url = "/api/viewpie/cameras/{camera}/snapshot"
@@ -66,13 +66,13 @@ class ViewpieCameraSnapshotView(HomeAssistantView):
         if entry_id:
             runtime = runtimes.get(entry_id)
             if runtime is None:
-                return web.Response(status=404, text="Viewpie device not found")
+                return web.Response(status=404, text="WallVision device not found")
         elif len(runtimes) == 1:
             entry_id, runtime = next(iter(runtimes.items()))
         elif not runtimes:
-            return web.Response(status=503, text="Viewpie integration is not loaded")
+            return web.Response(status=503, text="WallVision integration is not loaded")
         else:
-            return web.Response(status=409, text="Specify entry_id for the Viewpie device")
+            return web.Response(status=409, text="Specify entry_id for the WallVision device")
 
         safe_entry = hashlib.sha256(str(entry_id).encode("utf-8")).hexdigest()[:20]
         safe_camera = hashlib.sha256(str(camera).encode("utf-8")).hexdigest()
@@ -84,7 +84,7 @@ class ViewpieCameraSnapshotView(HomeAssistantView):
         if refresh:
             try:
                 image = await runtime.client.get_camera_snapshot(camera)
-            except ViewpieConnectionError as error:
+            except WallVisionConnectionError as error:
                 _LOGGER.warning("Camera preview refresh failed for %s: %s", camera, error)
                 return web.Response(status=502, text=str(error))
             try:
@@ -95,7 +95,7 @@ class ViewpieCameraSnapshotView(HomeAssistantView):
                 await self.hass.async_add_executor_job(temporary_path.write_bytes, image)
                 await self.hass.async_add_executor_job(temporary_path.replace, preview_path)
             except OSError as error:
-                _LOGGER.exception("Could not persist Viewpie preview for %s", camera)
+                _LOGGER.exception("Could not persist WallVision preview for %s", camera)
                 return web.Response(status=500, text=f"Could not save preview: {error}")
         else:
             try:
@@ -103,7 +103,7 @@ class ViewpieCameraSnapshotView(HomeAssistantView):
             except FileNotFoundError:
                 return web.Response(status=404, text="Preview is not stored yet; refresh previews first")
             except OSError as error:
-                _LOGGER.exception("Could not read stored Viewpie preview for %s", camera)
+                _LOGGER.exception("Could not read stored WallVision preview for %s", camera)
                 return web.Response(status=500, text=f"Could not read preview: {error}")
 
         return web.Response(
@@ -112,7 +112,7 @@ class ViewpieCameraSnapshotView(HomeAssistantView):
             headers={"Cache-Control": "no-store"},
         )
 
-class ViewpieIntegrationReleaseView(HomeAssistantView):
+class WallVisionIntegrationReleaseView(HomeAssistantView):
     """Authenticated proxy for the latest stable integration release metadata."""
 
     url = "/api/viewpie/integration/latest-release"
@@ -124,17 +124,17 @@ class ViewpieIntegrationReleaseView(HomeAssistantView):
         try:
             async with aiohttp.ClientSession(timeout=timeout) as session:
                 async with session.get(
-                    "https://api.github.com/repos/Shnyak/home-assistant-viewpie/releases/latest",
+                    "https://api.github.com/repos/Shnyak/wallvision-home-assistant-integration/releases/latest",
                     headers={
                         "Accept": "application/vnd.github+json",
-                        "User-Agent": "Viewpie-Home-Assistant-Integration",
+                        "User-Agent": "WallVision-Home-Assistant-Integration",
                     },
                 ) as response:
                     if response.status != 200:
                         return web.Response(status=502, text=f"GitHub API HTTP {response.status}")
                     payload = await response.json(content_type=None)
         except (aiohttp.ClientError, TimeoutError, ValueError) as error:
-            _LOGGER.warning("Could not check the latest Viewpie integration release: %s", error)
+            _LOGGER.warning("Could not check the latest WallVision integration release: %s", error)
             return web.Response(status=502, text=f"GitHub release check failed: {error}")
         return web.json_response({
             "tag_name": str(payload.get("tag_name") or ""),
@@ -143,7 +143,7 @@ class ViewpieIntegrationReleaseView(HomeAssistantView):
 
 
 async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
-    """Serve and register the bundled Viewpie Lovelace cards."""
+    """Serve and register the bundled WallVision Lovelace cards."""
     integration_dir = Path(__file__).parent
     www = integration_dir / "www"
     try:
@@ -151,35 +151,48 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
     except (OSError, ValueError):
         version = "0"
     cards = (
-        ("viewpie-card-editor.js", "/viewpie/viewpie-card-editor.js", "card configuration editor"),
-        ("viewpie-layout-editor.js", "/viewpie/viewpie-layout-editor.js", "layout editor"),
-        ("viewpie-camera-manager.js", "/viewpie/viewpie-camera-manager.js", "camera manager"),
-        ("viewpie-view-selector.js", "/viewpie/viewpie-view-selector.js", "view selector"),
-        ("viewpie-system-manager.js", "/viewpie/viewpie-system-manager.js", "system manager"),
+        ("wallvision-card-editor.js", "/wallvision/wallvision-card-editor.js", "card configuration editor"),
+        ("wallvision-layout-editor.js", "/wallvision/wallvision-layout-editor.js", "layout editor"),
+        ("wallvision-camera-manager.js", "/wallvision/wallvision-camera-manager.js", "camera manager"),
+        ("wallvision-view-selector.js", "/wallvision/wallvision-view-selector.js", "view selector"),
+        ("wallvision-system-manager.js", "/wallvision/wallvision-system-manager.js", "system manager"),
+    )
+    legacy_cards = (
+        ("viewpie-card-editor.js", "/viewpie/viewpie-card-editor.js", "legacy card configuration editor"),
+        ("viewpie-layout-editor.js", "/viewpie/viewpie-layout-editor.js", "legacy layout editor"),
+        ("viewpie-camera-manager.js", "/viewpie/viewpie-camera-manager.js", "legacy camera manager"),
+        ("viewpie-view-selector.js", "/viewpie/viewpie-view-selector.js", "legacy view selector"),
+        ("viewpie-system-manager.js", "/viewpie/viewpie-system-manager.js", "legacy system manager"),
     )
     if hass.http is None:
-        _LOGGER.debug("Skipping Viewpie Lovelace cards: HTTP is unavailable")
+        _LOGGER.debug("Skipping WallVision Lovelace cards: HTTP is unavailable")
         return True
 
-    hass.http.register_view(ViewpieCameraSnapshotView(hass))
-    hass.http.register_view(ViewpieIntegrationReleaseView())
+    hass.http.register_view(WallVisionCameraSnapshotView(hass))
+    hass.http.register_view(WallVisionIntegrationReleaseView())
 
     static_paths = []
     for filename, url_path, label in cards:
         file_path = www / filename
         if not file_path.is_file():
-            _LOGGER.warning("Viewpie %s file is missing: %s", label, file_path)
+            _LOGGER.warning("WallVision %s file is missing: %s", label, file_path)
             continue
         static_paths.append((file_path, url_path, label))
+
+    legacy_static_paths = []
+    for filename, url_path, label in legacy_cards:
+        file_path = www / filename
+        if file_path.is_file():
+            legacy_static_paths.append((file_path, url_path, label))
 
     if hasattr(hass.http, "async_register_static_paths"):
         from homeassistant.components.http import StaticPathConfig
         await hass.http.async_register_static_paths([
             StaticPathConfig(url_path=url, path=str(path), cache_headers=False)
-            for path, url, _ in static_paths
+            for path, url, _ in (*static_paths, *legacy_static_paths)
         ])
     else:
-        for path, url, _ in static_paths:
+        for path, url, _ in (*static_paths, *legacy_static_paths):
             hass.http.register_static_path(url, str(path), cache_headers=False)
 
     lovelace = hass.data.get("lovelace")
@@ -188,7 +201,7 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
         _LOGGER.debug("Lovelace resource collection is unavailable; card files are served but not auto-registered")
         return True
     if not hasattr(resources, "async_create_item"):
-        _LOGGER.warning("Viewpie cards are served, but Lovelace is in YAML mode. Add their resources manually.")
+        _LOGGER.warning("WallVision cards are served, but Lovelace is in YAML mode. Add their resources manually.")
         return True
 
     try:
@@ -201,48 +214,61 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
             )
             if current is None:
                 await resources.async_create_item({"res_type": "module", "url": versioned_url})
-                _LOGGER.info("Registered Viewpie Lovelace %s resource: %s", label, versioned_url)
+                _LOGGER.info("Registered WallVision Lovelace %s resource: %s", label, versioned_url)
             elif current.get("url") != versioned_url:
                 await resources.async_update_item(current["id"], {"url": versioned_url})
-                _LOGGER.info("Updated Viewpie Lovelace %s resource URL to %s", label, versioned_url)
+                _LOGGER.info("Updated WallVision Lovelace %s resource URL to %s", label, versioned_url)
     except (HomeAssistantError, ValueError, TypeError, AttributeError):
-        _LOGGER.exception("Could not automatically register Viewpie Lovelace card resources")
+        _LOGGER.exception("Could not automatically register WallVision Lovelace card resources")
     return True
-ViewpieApiClient = _ViewpieApiClient
+WallVisionApiClient = _WallVisionApiClient
 
 
-class ViewpieRuntimeData:
+class WallVisionRuntimeData:
     """Runtime data stored per config entry."""
 
-    def __init__(self, client: _ViewpieApiClient, coordinator: ViewpieCoordinator):
+    def __init__(self, client: _WallVisionApiClient, coordinator: WallVisionCoordinator):
         self.client = client
         self.coordinator = coordinator
 
 
+async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Update the display title without changing the persistent legacy domain."""
+    if entry.version < 2:
+        host = str(entry.data.get(CONF_HOST, "")).strip()
+        if entry.title.startswith("Viewpie ("):
+            title = f"WallVision ({host})" if host else "WallVision"
+        else:
+            title = entry.title
+        hass.config_entries.async_update_entry(entry, title=title, version=2)
+        _LOGGER.info("Migrated WallVision config entry %s without changing its domain", entry.entry_id)
+    return True
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Set up Viewpie from a config entry."""
+    """Set up WallVision from a config entry."""
     host: str = entry.data[CONF_HOST]
     port: int = entry.data.get(CONF_PORT, DEFAULT_PORT)
     api_key = _api_token_for_entry(entry)
     if not api_key:
         _LOGGER.warning(
-            "No Viewpie service token is configured; enter it in integration options before enabling API-wide authentication"
+            "No WallVision service token is configured; enter it in integration options before enabling API-wide authentication"
         )
 
     import custom_components.viewpie as vp
 
-    client = vp.ViewpieApiClient(host, port, api_key)
-    runtime: ViewpieRuntimeData | None = None
+    client = vp.WallVisionApiClient(host, port, api_key)
+    runtime: WallVisionRuntimeData | None = None
     try:
         await client.async_init()
-        coordinator = ViewpieCoordinator(hass, client, entry)
+        coordinator = WallVisionCoordinator(hass, client, entry)
         await coordinator.async_config_entry_first_refresh()
 
         # Platforms read their coordinator from hass.data during setup.
         # Register runtime data BEFORE forwarding platforms; the old order
         # caused every platform setup to fail with KeyError and left the
         # configured device with no entities.
-        runtime = ViewpieRuntimeData(client, coordinator)
+        runtime = WallVisionRuntimeData(client, coordinator)
         entry.runtime_data = runtime
         hass.data.setdefault(DOMAIN, {})[entry.entry_id] = runtime
 
@@ -259,7 +285,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         await client.async_close()
         raise
     entry.async_on_unload(entry.add_update_listener(async_update_token))
-    _LOGGER.info("Viewpie integration set up for %s:%s", host, port)
+    _LOGGER.info("WallVision integration set up for %s:%s", host, port)
     return True
 
 
@@ -275,7 +301,7 @@ def _api_token_for_entry(entry: ConfigEntry) -> str | None:
 
 async def async_update_token(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Refresh the API client's Bearer token when integration options change."""
-    runtime: ViewpieRuntimeData | None = hass.data.get(DOMAIN, {}).get(entry.entry_id)
+    runtime: WallVisionRuntimeData | None = hass.data.get(DOMAIN, {}).get(entry.entry_id)
     if runtime is not None:
         runtime.client.set_api_key(_api_token_for_entry(entry))
 
@@ -284,7 +310,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Unload a config entry."""
     unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unload_ok:
-        runtime: ViewpieRuntimeData | None = hass.data[DOMAIN].pop(entry.entry_id, None)
+        runtime: WallVisionRuntimeData | None = hass.data[DOMAIN].pop(entry.entry_id, None)
         if runtime is not None:
             runtime.coordinator.async_stop_update_journal_polling()
             runtime.coordinator.async_stop_update_checks()
@@ -306,19 +332,19 @@ def _iter_coordinators(hass: HomeAssistant, call: ServiceCall, *, management: bo
     if entry_id is not None:
         selected = [runtime.coordinator for runtime in runtimes if runtime.coordinator.entry.entry_id == entry_id]
         if not selected:
-            raise HomeAssistantError(f"No loaded Viewpie config entry matches entry_id {entry_id!r}")
+            raise HomeAssistantError(f"No loaded WallVision config entry matches entry_id {entry_id!r}")
         return iter(selected)
     if management and len(runtimes) > 1:
-        raise HomeAssistantError("entry_id is required for camera/panel management when multiple Viewpie devices are configured")
+        raise HomeAssistantError("entry_id is required for camera/panel management when multiple WallVision devices are configured")
     return iter(runtime.coordinator for runtime in runtimes)
 
 
 def _register_services(hass: HomeAssistant) -> None:
-    """Register Viewpie control and management services once."""
+    """Register WallVision control and management services once."""
     if hass.services.has_service(DOMAIN, SERVICE_FULLSCREEN):
         return
 
-    async def refresh(coordinator: ViewpieCoordinator) -> None:
+    async def refresh(coordinator: WallVisionCoordinator) -> None:
         await coordinator.async_request_refresh()
 
     async def handle_fullscreen(call: ServiceCall) -> None:
@@ -387,14 +413,14 @@ def _register_services(hass: HomeAssistant) -> None:
                     status = str(result.get("status", "ERROR"))
                     message = str(result.get("output") or result.get("message") or status)
                     if response.status == 200 and status == "OK":
-                        _LOGGER.warning("Transactional Viewpie config apply succeeded; %s", message)
+                        _LOGGER.warning("Transactional WallVision config apply succeeded; %s", message)
                         return
                     if status == "ROLLED_BACK":
                         raise HomeAssistantError(
-                            "Viewpie rejected the new configuration and restored the previous YAML. " + message
+                            "WallVision rejected the new configuration and restored the previous YAML. " + message
                         )
                     raise HomeAssistantError(
-                        f"Transactional Viewpie apply failed ({status}, HTTP {response.status}). {message}"
+                        f"Transactional WallVision apply failed ({status}, HTTP {response.status}). {message}"
                     )
         except HomeAssistantError:
             raise
@@ -424,7 +450,7 @@ def _register_services(hass: HomeAssistant) -> None:
             elif operation == "update":
                 await client.update_camera(name, url, fullscreen_url, decoder)
             else:
-                # Clear every viewport using this camera before asking Viewpie
+                # Clear every viewport using this camera before asking WallVision
                 # to delete it. Keep originals for best-effort rollback.
                 try:
                     for item in await client.get_panels():
@@ -524,7 +550,7 @@ def _register_services(hass: HomeAssistant) -> None:
                 raise HomeAssistantError("viewports must be a list")
         for coordinator in _iter_coordinators(hass, call, management=True):
             client = coordinator.client
-            # Viewpie may fall back to its first panel after Reload config.
+            # WallVision may fall back to its first panel after Reload config.
             # Preserve the active panel across edits whenever it still exists.
             previous_active_panel = None
             if operation == "update":
@@ -546,7 +572,7 @@ def _register_services(hass: HomeAssistant) -> None:
                 await coordinator.async_reload_config()
             except Exception as err:
                 raise HomeAssistantError(
-                    f"Panel '{panel_id}' was saved, but Viewpie Reload config failed: {err}"
+                    f"Panel '{panel_id}' was saved, but WallVision Reload config failed: {err}"
                 ) from err
             if operation == "update" and previous_active_panel:
                 try:
@@ -639,4 +665,11 @@ def _register_services(hass: HomeAssistant) -> None:
             vol.Optional(ATTR_ENTRY_ID): cv.string,
         }),
     )
-    _LOGGER.debug("Registered Viewpie control and camera/panel management services")
+    _LOGGER.debug("Registered WallVision control and camera/panel management services")
+
+
+# Legacy Python names retained for integrations that import these classes.
+ViewpieCameraSnapshotView = WallVisionCameraSnapshotView
+ViewpieIntegrationReleaseView = WallVisionIntegrationReleaseView
+ViewpieRuntimeData = WallVisionRuntimeData
+ViewpieApiClient = _WallVisionApiClient
