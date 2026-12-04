@@ -27,6 +27,8 @@ from .const import (
     API_RESUME,
     API_SETTINGS,
     API_STATUS,
+    API_TV_SHOW,
+    API_TV_RETURN,
     API_UPDATE_CHECK,
     API_UPDATE_STATUS,
     API_UPDATE_INSTALL,
@@ -211,6 +213,16 @@ class WallVisionApiClient:
 
     async def grid(self) -> dict[str, Any]:
         result = await self._request("POST", API_GRID)
+        return result if isinstance(result, dict) else {}
+
+    async def show_tv(self) -> dict[str, Any]:
+        """Ask the TV to switch to the WallVision HDMI input via CEC."""
+        result = await self._request("POST", API_TV_SHOW, request_timeout=ClientTimeout(total=12))
+        return result if isinstance(result, dict) else {}
+
+    async def return_tv(self) -> dict[str, Any]:
+        """Ask the TV to leave WallVision and resume its prior source, if supported."""
+        result = await self._request("POST", API_TV_RETURN, request_timeout=ClientTimeout(total=12))
         return result if isinstance(result, dict) else {}
 
     async def fullscreen(self, camera: str, duration: Optional[int] = None) -> dict[str, Any]:

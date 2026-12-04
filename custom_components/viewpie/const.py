@@ -19,6 +19,8 @@ API_STATUS = "/api/status"
 API_PAUSE = "/api/pause"
 API_RESUME = "/api/resume"
 API_GRID = "/api/grid"
+API_TV_SHOW = "/api/tv/show"
+API_TV_RETURN = "/api/tv/return"
 API_FULLSCREEN = "/api/fullscreen"
 API_SETTINGS = "/api/settings"
 API_PANELS = "/api/panels"
@@ -43,6 +45,8 @@ UPDATE_INTERVAL = timedelta(seconds=10)
 REQUEST_TIMEOUT_SECONDS = 10
 
 SERVICE_FULLSCREEN = "fullscreen"
+SERVICE_SHOW_TV = "show_tv"
+SERVICE_RETURN_TV = "return_tv"
 SERVICE_SWITCH_PANEL = "switch_panel"
 SERVICE_SET_SPACING = "set_spacing"
 

@@ -51,6 +51,8 @@ def mock_client_fixture():
         inst.pause = AsyncMock(return_value={})
         inst.resume = AsyncMock(return_value={})
         inst.grid = AsyncMock(return_value={})
+        inst.show_tv = AsyncMock(return_value={})
+        inst.return_tv = AsyncMock(return_value={})
         inst.fullscreen = AsyncMock(return_value={})
         inst.activate_panel = AsyncMock(return_value={})
         inst.update_settings = AsyncMock(return_value={})

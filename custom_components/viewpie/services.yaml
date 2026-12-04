@@ -1,3 +1,23 @@
+show_tv:
+  name: Show WallVision on TV
+  description: Ask the TV to switch to the HDMI input connected to WallVision using HDMI-CEC.
+  fields:
+    entry_id:
+      required: false
+      advanced: true
+      selector:
+        text:
+
+return_tv:
+  name: Return TV to previous input
+  description: Ask the TV to leave the WallVision input. The TV decides which source to show next; this varies by TV model.
+  fields:
+    entry_id:
+      required: false
+      advanced: true
+      selector:
+        text:
+
 fullscreen:
   name: Fullscreen camera
   description: Show one camera full-screen and optionally return to grid.

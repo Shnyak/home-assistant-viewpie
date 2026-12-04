@@ -39,6 +39,8 @@ from .const import (
     DOMAIN,
     PLATFORMS,
     SERVICE_FULLSCREEN,
+    SERVICE_SHOW_TV,
+    SERVICE_RETURN_TV,
     SERVICE_SET_SPACING,
     SERVICE_SWITCH_PANEL,
 )
@@ -353,6 +355,24 @@ def _register_services(hass: HomeAssistant) -> None:
                 call.data[ATTR_CAMERA], call.data.get(ATTR_DURATION)
             )
 
+    async def handle_show_tv(call: ServiceCall) -> None:
+        coordinators = list(_iter_coordinators(hass, call, management=True))
+        if len(coordinators) != 1:
+            raise HomeAssistantError("Select exactly one WallVision device with entry_id")
+        try:
+            await coordinators[0].client.show_tv()
+        except WallVisionConnectionError as error:
+            raise HomeAssistantError(f"Could not switch TV to WallVision: {error}") from error
+
+    async def handle_return_tv(call: ServiceCall) -> None:
+        coordinators = list(_iter_coordinators(hass, call, management=True))
+        if len(coordinators) != 1:
+            raise HomeAssistantError("Select exactly one WallVision device with entry_id")
+        try:
+            await coordinators[0].client.return_tv()
+        except WallVisionConnectionError as error:
+            raise HomeAssistantError(f"Could not restore the previous TV input: {error}") from error
+
     async def handle_switch_panel(call: ServiceCall) -> None:
         for coordinator in _iter_coordinators(hass, call):
             await coordinator.async_activate_panel(call.data[ATTR_PANEL])
@@ -596,6 +616,14 @@ def _register_services(hass: HomeAssistant) -> None:
             vol.Optional(ATTR_DURATION): vol.All(vol.Coerce(int), vol.Range(min=10, max=3600)),
             vol.Optional(ATTR_ENTRY_ID): cv.string,
         }),
+    )
+    hass.services.async_register(
+        DOMAIN, SERVICE_SHOW_TV, handle_show_tv,
+        schema=vol.Schema({vol.Optional(ATTR_ENTRY_ID): cv.string}),
+    )
+    hass.services.async_register(
+        DOMAIN, SERVICE_RETURN_TV, handle_return_tv,
+        schema=vol.Schema({vol.Optional(ATTR_ENTRY_ID): cv.string}),
     )
     hass.services.async_register(
         DOMAIN, SERVICE_SWITCH_PANEL, handle_switch_panel,
