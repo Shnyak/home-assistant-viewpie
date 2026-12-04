@@ -1,7 +1,7 @@
 """
 This file was generated with assistance from Qwen AI.
 
-Related project: https://github.com/snoack/WallVision
+Related project: https://github.com/snoack/viewpie
 SPDX-License-Identifier: Apache-2.0
 """
 
@@ -15,10 +15,10 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .api_client import WallVisionConnectionError
+from .api_client import ViewpieConnectionError
 from .const import CONF_RESTART_TOKEN, DOMAIN
-from .coordinator import WallVisionCoordinator
-from .entity import WallVisionEntity
+from .coordinator import ViewpieCoordinator
+from .entity import ViewpieEntity
 from .update_utils import BOOTSTRAP_COMMAND, requires_bootstrap
 
 _LOGGER = logging.getLogger(__name__)
@@ -30,25 +30,25 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up WallVision button entities."""
-    coordinator: WallVisionCoordinator = hass.data[DOMAIN][entry.entry_id].coordinator
+    coordinator: ViewpieCoordinator = hass.data[DOMAIN][entry.entry_id].coordinator
     async_add_entities(
         [
-            WallVisionGridButton(coordinator),
-            WallVisionReloadButton(coordinator),
-            WallVisionRestartButton(coordinator),
-            WallVisionCheckUpdatesButton(coordinator),
-            WallVisionInstallUpdateButton(coordinator),
+            ViewpieGridButton(coordinator),
+            ViewpieReloadButton(coordinator),
+            ViewpieRestartButton(coordinator),
+            ViewpieCheckUpdatesButton(coordinator),
+            ViewpieInstallUpdateButton(coordinator),
         ]
     )
 
 
-class WallVisionGridButton(WallVisionEntity, ButtonEntity):
+class ViewpieGridButton(ViewpieEntity, ButtonEntity):
     """Button to return the wall to grid layout."""
 
     _attr_name = "Return to grid"
     _attr_icon = "mdi:grid"
 
-    def __init__(self, coordinator: WallVisionCoordinator) -> None:
+    def __init__(self, coordinator: ViewpieCoordinator) -> None:
         """Initialize the grid button."""
         super().__init__(coordinator)
         self._attr_unique_id = f"{coordinator.entry.entry_id}_grid"
@@ -57,17 +57,17 @@ class WallVisionGridButton(WallVisionEntity, ButtonEntity):
         """Press the button: switch back to grid view."""
         try:
             await self.coordinator.async_grid()
-        except WallVisionConnectionError as err:
+        except ViewpieConnectionError as err:
             raise HomeAssistantError(f"Failed to return to grid: {err}") from err
 
 
-class WallVisionReloadButton(WallVisionEntity, ButtonEntity):
+class ViewpieReloadButton(ViewpieEntity, ButtonEntity):
     """Button to reload the WallVision configuration on the device."""
 
     _attr_name = "Reload config"
     _attr_icon = "mdi:reload"
 
-    def __init__(self, coordinator: WallVisionCoordinator) -> None:
+    def __init__(self, coordinator: ViewpieCoordinator) -> None:
         """Initialize the reload button."""
         super().__init__(coordinator)
         self._attr_unique_id = f"{coordinator.entry.entry_id}_reload"
@@ -76,19 +76,19 @@ class WallVisionReloadButton(WallVisionEntity, ButtonEntity):
         """Press the button: ask WallVision to reload its config file."""
         try:
             await self.coordinator.async_reload_config()
-        except WallVisionConnectionError as err:
+        except ViewpieConnectionError as err:
             raise HomeAssistantError(
                 f"Failed to reload WallVision config: {err}"
             ) from err
 
 
-class WallVisionRestartButton(WallVisionEntity, ButtonEntity):
+class ViewpieRestartButton(ViewpieEntity, ButtonEntity):
     """Safely request a Raspberry Pi reboot through the token-protected API."""
 
     _attr_name = "Перезагрузить Raspberry Pi"
     _attr_icon = "mdi:restart"
 
-    def __init__(self, coordinator: WallVisionCoordinator) -> None:
+    def __init__(self, coordinator: ViewpieCoordinator) -> None:
         super().__init__(coordinator)
         self._attr_unique_id = f"{coordinator.entry.entry_id}_restart_host"
 
@@ -111,36 +111,36 @@ class WallVisionRestartButton(WallVisionEntity, ButtonEntity):
     async def async_press(self) -> None:
         try:
             if not self._restart_token:
-                raise HomeAssistantError("Сначала задайте токен перезагрузки в настройках интеграции WallVision")
+                raise HomeAssistantError("Сначала задайте токен перезагрузки в настройках интеграции Viewpie")
             await self.coordinator.client.restart_host(self._restart_token)
-        except WallVisionConnectionError as err:
+        except ViewpieConnectionError as err:
             raise HomeAssistantError(f"Не удалось перезагрузить Raspberry Pi: {err}") from err
 
 
-class WallVisionCheckUpdatesButton(WallVisionEntity, ButtonEntity):
+class ViewpieCheckUpdatesButton(ViewpieEntity, ButtonEntity):
     """Manually check GitHub for a compatible WallVision release."""
 
     _attr_name = "Проверить обновления WallVision"
     _attr_icon = "mdi:cloud-search"
 
-    def __init__(self, coordinator: WallVisionCoordinator) -> None:
+    def __init__(self, coordinator: ViewpieCoordinator) -> None:
         super().__init__(coordinator)
         self._attr_unique_id = f"{coordinator.entry.entry_id}_check_updates"
 
     async def async_press(self) -> None:
         try:
             await self.coordinator.async_check_update()
-        except WallVisionConnectionError as err:
-            raise HomeAssistantError(f"Не удалось проверить обновления WallVision: {err}") from err
+        except ViewpieConnectionError as err:
+            raise HomeAssistantError(f"Не удалось проверить обновления Viewpie: {err}") from err
 
 
-class WallVisionInstallUpdateButton(WallVisionEntity, ButtonEntity):
+class ViewpieInstallUpdateButton(ViewpieEntity, ButtonEntity):
     """Install the latest release after an explicit confirmation in the card."""
 
     _attr_name = "Установить обновление WallVision"
     _attr_icon = "mdi:package-down"
 
-    def __init__(self, coordinator: WallVisionCoordinator) -> None:
+    def __init__(self, coordinator: ViewpieCoordinator) -> None:
         super().__init__(coordinator)
         self._attr_unique_id = f"{coordinator.entry.entry_id}_install_update"
 
@@ -168,7 +168,7 @@ class WallVisionInstallUpdateButton(WallVisionEntity, ButtonEntity):
         try:
             update_status = self.status.get("update_status") or {}
             if update_status.get("status") in ("starting", "running"):
-                raise HomeAssistantError("Идёт установка обновления WallVision")
+                raise HomeAssistantError("Идёт установка обновления Viewpie")
             if not self._restart_token:
                 raise HomeAssistantError("Сначала укажите токен WallVision в настройках интеграции")
             installed_version = self.status.get("installed_version") or self.status.get("software_version")
@@ -178,5 +178,5 @@ class WallVisionInstallUpdateButton(WallVisionEntity, ButtonEntity):
                     + BOOTSTRAP_COMMAND
                 )
             await self.coordinator.async_install_update(self._restart_token)
-        except WallVisionConnectionError as err:
-            raise HomeAssistantError(f"Не удалось запустить обновление WallVision: {err}") from err
+        except ViewpieConnectionError as err:
+            raise HomeAssistantError(f"Не удалось запустить обновление Viewpie: {err}") from err
