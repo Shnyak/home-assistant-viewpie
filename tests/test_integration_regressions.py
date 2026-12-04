@@ -37,8 +37,8 @@ class IntegrationSetupRegressionTests(unittest.TestCase):
     def test_camera_entities_are_created_dynamically(self):
         source = (INTEGRATION / "binary_sensor.py").read_text(encoding="utf-8")
         self.assertIn("coordinator.async_add_listener(add_camera_entities)", source)
-        self.assertIn("ViewpieCameraRunningBinarySensor", source)
-        self.assertIn("ViewpieCameraInUseBinarySensor", source)
+        self.assertIn("WallVisionCameraRunningBinarySensor", source)
+        self.assertIn("WallVisionCameraInUseBinarySensor", source)
 
     def test_editor_resource_registration_is_idempotent_and_storage_only(self):
         source = (INTEGRATION / "__init__.py").read_text(encoding="utf-8")
@@ -105,9 +105,9 @@ class IntegrationSetupRegressionTests(unittest.TestCase):
 
     def test_integration_release_check_uses_authenticated_home_assistant_proxy(self):
         source = (INTEGRATION / "__init__.py").read_text(encoding="utf-8")
-        self.assertIn("class ViewpieIntegrationReleaseView(HomeAssistantView)", source)
+        self.assertIn("class WallVisionIntegrationReleaseView(HomeAssistantView)", source)
         self.assertIn('url = "/api/viewpie/integration/latest-release"', source)
-        self.assertIn("hass.http.register_view(ViewpieIntegrationReleaseView())", source)
+        self.assertIn("hass.http.register_view(WallVisionIntegrationReleaseView())", source)
         card = (INTEGRATION / "www" / "wallvision-system-manager.js").read_text(encoding="utf-8")
         self.assertIn('fetch("/api/viewpie/integration/latest-release"', card)
         self.assertIn('callService("homeassistant","restart")', card)
@@ -131,8 +131,8 @@ class IntegrationSetupRegressionTests(unittest.TestCase):
 
     def test_installed_software_version_and_build_date_sensors_are_exposed(self):
         source = (INTEGRATION / "sensor.py").read_text(encoding="utf-8")
-        self.assertIn("ViewpieSoftwareVersionSensor(coordinator)", source)
-        self.assertIn("ViewpieSoftwareBuildDateSensor(coordinator)", source)
+        self.assertIn("WallVisionSoftwareVersionSensor(coordinator)", source)
+        self.assertIn("WallVisionSoftwareBuildDateSensor(coordinator)", source)
         self.assertIn('_key = "software_version"', source)
         self.assertIn('_key = "software_build_date"', source)
         entity = (INTEGRATION / "entity.py").read_text(encoding="utf-8")
@@ -155,9 +155,9 @@ class IntegrationSetupRegressionTests(unittest.TestCase):
         self.assertIn("this._cameraPreviewUrls?.get(camera)", source)
         self.assertIn("URL.revokeObjectURL(url)", source)
         init = (INTEGRATION / "__init__.py").read_text(encoding="utf-8")
-        self.assertIn("class ViewpieCameraSnapshotView(HomeAssistantView)", init)
+        self.assertIn("class WallVisionCameraSnapshotView(HomeAssistantView)", init)
         self.assertIn('requires_auth = True', init)
-        self.assertIn('hass.http.register_view(ViewpieCameraSnapshotView(hass))', init)
+        self.assertIn('hass.http.register_view(WallVisionCameraSnapshotView(hass))', init)
     def test_camera_previews_are_persisted_on_home_assistant_host(self):
         source = (INTEGRATION / "__init__.py").read_text(encoding="utf-8")
         self.assertIn('"viewpie_previews"', source)
@@ -281,8 +281,8 @@ class IntegrationSetupRegressionTests(unittest.TestCase):
 
     def test_rotation_interval_entity_is_not_created(self):
         source = (INTEGRATION / "number.py").read_text(encoding="utf-8")
-        setup = source[source.index("async def async_setup_entry"):source.index("class ViewpieNumberBase")]
-        self.assertNotIn("ViewpieRotationIntervalNumber(coordinator)", setup)
+        setup = source[source.index("async def async_setup_entry"):source.index("class WallVisionNumberBase")]
+        self.assertNotIn("WallVisionRotationIntervalNumber(coordinator)", setup)
 
     def test_view_selector_finds_screen_switch_with_composed_friendly_name(self):
         card = (INTEGRATION / "www" / "wallvision-view-selector.js").read_text(encoding="utf-8")
@@ -302,7 +302,7 @@ class IntegrationSetupRegressionTests(unittest.TestCase):
 
     def test_screen_switch_uses_screen_on_semantics(self):
         source = (INTEGRATION / "switch.py").read_text(encoding="utf-8")
-        screen = source[source.index("class ViewpiePauseSwitch"):source.index("class ViewpiePauseOffScreenSwitch")]
+        screen = source[source.index("class WallVisionPauseSwitch"):source.index("class WallVisionPauseOffScreenSwitch")]
         self.assertIn("return not bool(self.status.get(\"paused\", False))", screen)
         self.assertIn("await self.coordinator.async_resume()", screen)
         self.assertIn("await self.coordinator.async_pause()", screen)
@@ -318,7 +318,7 @@ class IntegrationSetupRegressionTests(unittest.TestCase):
 
     def test_decoder_count_sensors_are_recorded_for_history(self):
         source = (INTEGRATION / "sensor.py").read_text(encoding="utf-8")
-        decoder_counts = source[source.index("class ViewpieDecoderCountSensor"):source.index("class ViewpieHardwareDecoderCountSensor")]
+        decoder_counts = source[source.index("class WallVisionDecoderCountSensor"):source.index("class WallVisionHardwareDecoderCountSensor")]
         self.assertIn("SensorStateClass.MEASUREMENT", decoder_counts)
         entity = (INTEGRATION / "entity.py").read_text(encoding="utf-8")
         self.assertIn('"viewpie_entry_id": coordinator.entry.entry_id', entity)
@@ -356,7 +356,7 @@ class IntegrationSetupRegressionTests(unittest.TestCase):
 
     def test_debug_overlay_switch_is_wired_to_native_display_setting(self):
         source = (INTEGRATION / "switch.py").read_text(encoding="utf-8")
-        self.assertIn("ViewpieDebugOverlaySwitch(coordinator)", source)
+        self.assertIn("WallVisionDebugOverlaySwitch(coordinator)", source)
         self.assertIn('"debug_overlay" in (', source)
         self.assertIn('async_update_settings(debug_overlay=True)', source)
         self.assertIn('async_update_settings(debug_overlay=False)', source)
@@ -369,13 +369,13 @@ class IntegrationSetupRegressionTests(unittest.TestCase):
         button = (INTEGRATION / "button.py").read_text(encoding="utf-8")
         self.assertIn("async def check_update", api)
         self.assertIn("async def install_update", api)
-        self.assertIn("ViewpieCheckUpdatesButton(coordinator)", button)
-        self.assertIn("ViewpieInstallUpdateButton(coordinator)", button)
+        self.assertIn("WallVisionCheckUpdatesButton(coordinator)", button)
+        self.assertIn("WallVisionInstallUpdateButton(coordinator)", button)
 
 
     def test_startup_panel_select_is_available_only_with_native_setting(self):
         source = (INTEGRATION / "select.py").read_text(encoding="utf-8")
-        self.assertIn("ViewpieStartupPanelSelect(coordinator)", source)
+        self.assertIn("WallVisionStartupPanelSelect(coordinator)", source)
         self.assertIn('"startup_panel" in (self.coordinator.data or {})', source)
         self.assertIn("async_update_settings(startup_panel=option)", source)
 
