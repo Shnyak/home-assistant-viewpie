@@ -66,13 +66,13 @@ class ViewpieCameraSnapshotView(HomeAssistantView):
         if entry_id:
             runtime = runtimes.get(entry_id)
             if runtime is None:
-                return web.Response(status=404, text="Viewpie device not found")
+                return web.Response(status=404, text="WallVision device not found")
         elif len(runtimes) == 1:
             entry_id, runtime = next(iter(runtimes.items()))
         elif not runtimes:
-            return web.Response(status=503, text="Viewpie integration is not loaded")
+            return web.Response(status=503, text="WallVision integration is not loaded")
         else:
-            return web.Response(status=409, text="Specify entry_id for the Viewpie device")
+            return web.Response(status=409, text="Specify entry_id for the WallVision device")
 
         safe_entry = hashlib.sha256(str(entry_id).encode("utf-8")).hexdigest()[:20]
         safe_camera = hashlib.sha256(str(camera).encode("utf-8")).hexdigest()
@@ -95,7 +95,7 @@ class ViewpieCameraSnapshotView(HomeAssistantView):
                 await self.hass.async_add_executor_job(temporary_path.write_bytes, image)
                 await self.hass.async_add_executor_job(temporary_path.replace, preview_path)
             except OSError as error:
-                _LOGGER.exception("Could not persist Viewpie preview for %s", camera)
+                _LOGGER.exception("Could not persist WallVision preview for %s", camera)
                 return web.Response(status=500, text=f"Could not save preview: {error}")
         else:
             try:
@@ -103,7 +103,7 @@ class ViewpieCameraSnapshotView(HomeAssistantView):
             except FileNotFoundError:
                 return web.Response(status=404, text="Preview is not stored yet; refresh previews first")
             except OSError as error:
-                _LOGGER.exception("Could not read stored Viewpie preview for %s", camera)
+                _LOGGER.exception("Could not read stored WallVision preview for %s", camera)
                 return web.Response(status=500, text=f"Could not read preview: {error}")
 
         return web.Response(
@@ -134,7 +134,7 @@ class ViewpieIntegrationReleaseView(HomeAssistantView):
                         return web.Response(status=502, text=f"GitHub API HTTP {response.status}")
                     payload = await response.json(content_type=None)
         except (aiohttp.ClientError, TimeoutError, ValueError) as error:
-            _LOGGER.warning("Could not check the latest Viewpie integration release: %s", error)
+            _LOGGER.warning("Could not check the latest WallVision integration release: %s", error)
             return web.Response(status=502, text=f"GitHub release check failed: {error}")
         return web.json_response({
             "tag_name": str(payload.get("tag_name") or ""),
@@ -143,7 +143,7 @@ class ViewpieIntegrationReleaseView(HomeAssistantView):
 
 
 async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
-    """Serve and register the bundled Viewpie Lovelace cards."""
+    """Serve and register the bundled WallVision Lovelace cards."""
     integration_dir = Path(__file__).parent
     www = integration_dir / "www"
     try:
@@ -158,7 +158,7 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
         ("viewpie-system-manager.js", "/viewpie/viewpie-system-manager.js", "system manager"),
     )
     if hass.http is None:
-        _LOGGER.debug("Skipping Viewpie Lovelace cards: HTTP is unavailable")
+        _LOGGER.debug("Skipping WallVision Lovelace cards: HTTP is unavailable")
         return True
 
     hass.http.register_view(ViewpieCameraSnapshotView(hass))
@@ -168,7 +168,7 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
     for filename, url_path, label in cards:
         file_path = www / filename
         if not file_path.is_file():
-            _LOGGER.warning("Viewpie %s file is missing: %s", label, file_path)
+            _LOGGER.warning("WallVision %s file is missing: %s", label, file_path)
             continue
         static_paths.append((file_path, url_path, label))
 
@@ -188,7 +188,7 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
         _LOGGER.debug("Lovelace resource collection is unavailable; card files are served but not auto-registered")
         return True
     if not hasattr(resources, "async_create_item"):
-        _LOGGER.warning("Viewpie cards are served, but Lovelace is in YAML mode. Add their resources manually.")
+        _LOGGER.warning("WallVision cards are served, but Lovelace is in YAML mode. Add their resources manually.")
         return True
 
     try:
@@ -201,12 +201,12 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
             )
             if current is None:
                 await resources.async_create_item({"res_type": "module", "url": versioned_url})
-                _LOGGER.info("Registered Viewpie Lovelace %s resource: %s", label, versioned_url)
+                _LOGGER.info("Registered WallVision Lovelace %s resource: %s", label, versioned_url)
             elif current.get("url") != versioned_url:
                 await resources.async_update_item(current["id"], {"url": versioned_url})
-                _LOGGER.info("Updated Viewpie Lovelace %s resource URL to %s", label, versioned_url)
+                _LOGGER.info("Updated WallVision Lovelace %s resource URL to %s", label, versioned_url)
     except (HomeAssistantError, ValueError, TypeError, AttributeError):
-        _LOGGER.exception("Could not automatically register Viewpie Lovelace card resources")
+        _LOGGER.exception("Could not automatically register WallVision Lovelace card resources")
     return True
 ViewpieApiClient = _ViewpieApiClient
 
@@ -219,14 +219,27 @@ class ViewpieRuntimeData:
         self.coordinator = coordinator
 
 
+async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Update the display title without changing the persistent legacy domain."""
+    if entry.version < 2:
+        host = str(entry.data.get(CONF_HOST, "")).strip()
+        if entry.title.startswith("Viewpie ("):
+            title = f"WallVision ({host})" if host else "WallVision"
+        else:
+            title = entry.title
+        hass.config_entries.async_update_entry(entry, title=title, version=2)
+        _LOGGER.info("Migrated WallVision config entry %s without changing its domain", entry.entry_id)
+    return True
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Set up Viewpie from a config entry."""
+    """Set up WallVision from a config entry."""
     host: str = entry.data[CONF_HOST]
     port: int = entry.data.get(CONF_PORT, DEFAULT_PORT)
     api_key = _api_token_for_entry(entry)
     if not api_key:
         _LOGGER.warning(
-            "No Viewpie service token is configured; enter it in integration options before enabling API-wide authentication"
+            "No WallVision service token is configured; enter it in integration options before enabling API-wide authentication"
         )
 
     import custom_components.viewpie as vp
@@ -259,7 +272,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         await client.async_close()
         raise
     entry.async_on_unload(entry.add_update_listener(async_update_token))
-    _LOGGER.info("Viewpie integration set up for %s:%s", host, port)
+    _LOGGER.info("WallVision integration set up for %s:%s", host, port)
     return True
 
 
@@ -306,7 +319,7 @@ def _iter_coordinators(hass: HomeAssistant, call: ServiceCall, *, management: bo
     if entry_id is not None:
         selected = [runtime.coordinator for runtime in runtimes if runtime.coordinator.entry.entry_id == entry_id]
         if not selected:
-            raise HomeAssistantError(f"No loaded Viewpie config entry matches entry_id {entry_id!r}")
+            raise HomeAssistantError(f"No loaded WallVision config entry matches entry_id {entry_id!r}")
         return iter(selected)
     if management and len(runtimes) > 1:
         raise HomeAssistantError("entry_id is required for camera/panel management when multiple Viewpie devices are configured")
@@ -314,7 +327,7 @@ def _iter_coordinators(hass: HomeAssistant, call: ServiceCall, *, management: bo
 
 
 def _register_services(hass: HomeAssistant) -> None:
-    """Register Viewpie control and management services once."""
+    """Register WallVision control and management services once."""
     if hass.services.has_service(DOMAIN, SERVICE_FULLSCREEN):
         return
 
