@@ -156,7 +156,8 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
         ("wallvision-camera-manager.js", "/wallvision/wallvision-camera-manager.js", "camera manager"),
         ("wallvision-view-selector.js", "/wallvision/wallvision-view-selector.js", "view selector"),
         ("wallvision-system-manager.js", "/wallvision/wallvision-system-manager.js", "system manager"),
-        # Old resource URLs remain available for saved dashboards and YAML Lovelace.
+    )
+    legacy_cards = (
         ("viewpie-card-editor.js", "/viewpie/viewpie-card-editor.js", "legacy card configuration editor"),
         ("viewpie-layout-editor.js", "/viewpie/viewpie-layout-editor.js", "legacy layout editor"),
         ("viewpie-camera-manager.js", "/viewpie/viewpie-camera-manager.js", "legacy camera manager"),
@@ -178,14 +179,20 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
             continue
         static_paths.append((file_path, url_path, label))
 
+    legacy_static_paths = []
+    for filename, url_path, label in legacy_cards:
+        file_path = www / filename
+        if file_path.is_file():
+            legacy_static_paths.append((file_path, url_path, label))
+
     if hasattr(hass.http, "async_register_static_paths"):
         from homeassistant.components.http import StaticPathConfig
         await hass.http.async_register_static_paths([
             StaticPathConfig(url_path=url, path=str(path), cache_headers=False)
-            for path, url, _ in static_paths
+            for path, url, _ in (*static_paths, *legacy_static_paths)
         ])
     else:
-        for path, url, _ in static_paths:
+        for path, url, _ in (*static_paths, *legacy_static_paths):
             hass.http.register_static_path(url, str(path), cache_headers=False)
 
     lovelace = hass.data.get("lovelace")
