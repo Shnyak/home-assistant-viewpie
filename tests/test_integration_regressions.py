@@ -47,11 +47,23 @@ class IntegrationSetupRegressionTests(unittest.TestCase):
         self.assertIn('resources.async_create_item({"res_type": "module", "url": versioned_url})', source)
         self.assertIn("resources.async_update_item(current[\"id\"], {\"url\": versioned_url})", source)
         self.assertIn('version = json.loads((integration_dir / "manifest.json")', source)
-        self.assertIn('("viewpie-camera-manager.js", "/viewpie/viewpie-camera-manager.js", "camera manager")', source)
+        self.assertIn('("wallvision-camera-manager.js", "/wallvision/wallvision-camera-manager.js", "camera manager")', source)
         self.assertIn('hasattr(resources, "async_create_item")', source)
         manifest = __import__("json").loads((INTEGRATION / "manifest.json").read_text(encoding="utf-8"))
         self.assertIn("lovelace", manifest["dependencies"])
         self.assertIn("http", manifest["dependencies"])
+
+    def test_legacy_lovelace_resource_paths_load_wallvision_assets(self):
+        for old_name, new_name in (
+            ("viewpie-card-editor.js", "wallvision-card-editor.js"),
+            ("viewpie-layout-editor.js", "wallvision-layout-editor.js"),
+            ("viewpie-camera-manager.js", "wallvision-camera-manager.js"),
+            ("viewpie-view-selector.js", "wallvision-view-selector.js"),
+            ("viewpie-system-manager.js", "wallvision-system-manager.js"),
+        ):
+            legacy = (INTEGRATION / "www" / old_name).read_text(encoding="utf-8")
+            self.assertIn(f'import "/wallvision/{new_name}";', legacy)
+
 
     def test_integration_metadata_and_branding(self):
         import json
@@ -67,7 +79,7 @@ class IntegrationSetupRegressionTests(unittest.TestCase):
 
 
     def test_layout_editor_preserves_other_selected_cameras_when_replacing_one(self):
-        source = (INTEGRATION / "www" / "viewpie-layout-editor.js").read_text(encoding="utf-8")
+        source = (INTEGRATION / "www" / "wallvision-layout-editor.js").read_text(encoding="utf-8")
         # Each contiguous rectangular region of one camera maps to one slot.
         self.assertIn("_getCameraRegions()", source)
         self.assertIn("matrix[r][c] = slot;", source)
@@ -75,7 +87,7 @@ class IntegrationSetupRegressionTests(unittest.TestCase):
         self.assertIn('this._cells[`${r},${c}`] = camera[0];', source)
 
     def test_layout_editor_splits_layout_rows_on_whitespace(self):
-        source = (INTEGRATION / "www" / "viewpie-layout-editor.js").read_text(encoding="utf-8")
+        source = (INTEGRATION / "www" / "wallvision-layout-editor.js").read_text(encoding="utf-8")
         self.assertIn('.map(row => row.trim().split(/\\s+/))', source)
 
     def test_update_check_has_visible_result_and_release_metadata(self):
@@ -86,7 +98,7 @@ class IntegrationSetupRegressionTests(unittest.TestCase):
         sensor = (INTEGRATION / "sensor.py").read_text(encoding="utf-8")
         self.assertIn('return "Ошибка проверки"', sensor)
         self.assertIn('"can_install": bool(self.status.get("can_install", False)) and not bootstrap_required', sensor)
-        card = (INTEGRATION / "www" / "viewpie-system-manager.js").read_text(encoding="utf-8")
+        card = (INTEGRATION / "www" / "wallvision-system-manager.js").read_text(encoding="utf-8")
         self.assertIn("Обновлений нет. Установлена последняя версия WallVision", card)
         self.assertIn("Доступно обновление WallVision до версии", card)
         self.assertIn("Проверка ещё не выполнялась", card)
@@ -96,7 +108,7 @@ class IntegrationSetupRegressionTests(unittest.TestCase):
         self.assertIn("class ViewpieIntegrationReleaseView(HomeAssistantView)", source)
         self.assertIn('url = "/api/viewpie/integration/latest-release"', source)
         self.assertIn("hass.http.register_view(ViewpieIntegrationReleaseView())", source)
-        card = (INTEGRATION / "www" / "viewpie-system-manager.js").read_text(encoding="utf-8")
+        card = (INTEGRATION / "www" / "wallvision-system-manager.js").read_text(encoding="utf-8")
         self.assertIn('fetch("/api/viewpie/integration/latest-release"', card)
         self.assertIn('callService("homeassistant","restart")', card)
 
@@ -129,7 +141,7 @@ class IntegrationSetupRegressionTests(unittest.TestCase):
 
 
     def test_layout_editor_loads_one_shot_camera_preview_and_releases_blob(self):
-        source = (INTEGRATION / "www" / "viewpie-layout-editor.js").read_text(encoding="utf-8")
+        source = (INTEGRATION / "www" / "wallvision-layout-editor.js").read_text(encoding="utf-8")
         self.assertIn("/api/viewpie/cameras/${encodeURIComponent(camera)}/snapshot", source)
         self.assertIn("URL.createObjectURL(blob)", source)
         self.assertIn("URL.revokeObjectURL(previewUrl)", source)
@@ -153,12 +165,12 @@ class IntegrationSetupRegressionTests(unittest.TestCase):
         self.assertIn("preview_path.read_bytes", source)
         self.assertIn("temporary_path.write_bytes", source)
         self.assertIn('headers={"Cache-Control": "no-store"}', source)
-        editor = (INTEGRATION / "www" / "viewpie-layout-editor.js").read_text(encoding="utf-8")
+        editor = (INTEGRATION / "www" / "wallvision-layout-editor.js").read_text(encoding="utf-8")
         self.assertIn("_loadStoredCameraPreviews", editor)
         self.assertIn("&refresh=1", editor)
 
     def test_layout_editor_serializes_adjacent_same_camera_cells_as_one_viewport(self):
-        source = (INTEGRATION / "www" / "viewpie-layout-editor.js").read_text(encoding="utf-8")
+        source = (INTEGRATION / "www" / "wallvision-layout-editor.js").read_text(encoding="utf-8")
         self.assertIn("const height = bottom - top + 1", source)
         self.assertIn("const width = right - left + 1", source)
         self.assertIn("matrix[r][c] = slot;", source)
@@ -168,8 +180,8 @@ class IntegrationSetupRegressionTests(unittest.TestCase):
 
     def test_dedicated_view_selector_is_separate_and_refreshes_dynamic_lists(self):
         source = (INTEGRATION / "__init__.py").read_text(encoding="utf-8")
-        self.assertIn('("viewpie-view-selector.js", "/viewpie/viewpie-view-selector.js", "view selector")', source)
-        card = (INTEGRATION / "www" / "viewpie-view-selector.js").read_text(encoding="utf-8")
+        self.assertIn('("wallvision-view-selector.js", "/wallvision/wallvision-view-selector.js", "view selector")', source)
+        card = (INTEGRATION / "www" / "wallvision-view-selector.js").read_text(encoding="utf-8")
         self.assertIn('customElements.define("viewpie-view-selector"', card)
         self.assertIn('this._hass.callService("homeassistant", "update_entity"', card)
         self.assertIn('this._panels.forEach', card)
@@ -182,9 +194,9 @@ class IntegrationSetupRegressionTests(unittest.TestCase):
         self.assertIn("this._activePanel()", card)
 
     def test_three_viewpie_cards_have_separate_responsibilities(self):
-        selector = (INTEGRATION / "www" / "viewpie-view-selector.js").read_text(encoding="utf-8")
-        layout = (INTEGRATION / "www" / "viewpie-layout-editor.js").read_text(encoding="utf-8")
-        manager = (INTEGRATION / "www" / "viewpie-camera-manager.js").read_text(encoding="utf-8")
+        selector = (INTEGRATION / "www" / "wallvision-view-selector.js").read_text(encoding="utf-8")
+        layout = (INTEGRATION / "www" / "wallvision-layout-editor.js").read_text(encoding="utf-8")
+        manager = (INTEGRATION / "www" / "wallvision-camera-manager.js").read_text(encoding="utf-8")
         self.assertIn("choice-list", selector)
         self.assertIn("choice-row", selector)
         self.assertIn('class: "choice-row" + (active ? " active" : "")', selector)
@@ -197,21 +209,21 @@ class IntegrationSetupRegressionTests(unittest.TestCase):
 
 
     def test_all_viewpie_cards_support_visual_lovelace_configuration(self):
-        editor = (INTEGRATION / "www" / "viewpie-card-editor.js").read_text(encoding="utf-8")
+        editor = (INTEGRATION / "www" / "wallvision-card-editor.js").read_text(encoding="utf-8")
         self.assertIn('customElements.define("viewpie-card-config-editor"', editor)
         self.assertIn('new CustomEvent("config-changed"', editor)
         self.assertIn('"title"', editor)
-        for filename in ("viewpie-view-selector.js", "viewpie-layout-editor.js", "viewpie-camera-manager.js"):
+        for filename in ("wallvision-view-selector.js", "wallvision-layout-editor.js", "wallvision-camera-manager.js"):
             source = (INTEGRATION / "www" / filename).read_text(encoding="utf-8")
             self.assertIn("static getConfigElement()", source)
             self.assertIn("static getStubConfig()", source)
             self.assertIn('document.createElement("viewpie-card-config-editor")', source)
         init = (INTEGRATION / "__init__.py").read_text(encoding="utf-8")
-        self.assertIn('("viewpie-card-editor.js", "/viewpie/viewpie-card-editor.js"', init)
+        self.assertIn('("wallvision-card-editor.js", "/wallvision/wallvision-card-editor.js"', init)
 
     def test_panel_names_are_displayed_and_ids_are_generated_from_names(self):
-        selector = (INTEGRATION / "www" / "viewpie-view-selector.js").read_text(encoding="utf-8")
-        layout = (INTEGRATION / "www" / "viewpie-layout-editor.js").read_text(encoding="utf-8")
+        selector = (INTEGRATION / "www" / "wallvision-view-selector.js").read_text(encoding="utf-8")
+        layout = (INTEGRATION / "www" / "wallvision-layout-editor.js").read_text(encoding="utf-8")
         self.assertIn("_panelLabel(panelId)", selector)
         self.assertIn("this._panelLabel(id)", selector)
         self.assertNotIn("Технический ID", layout)
@@ -229,7 +241,7 @@ class IntegrationSetupRegressionTests(unittest.TestCase):
         self.assertLess(panel_method.index("await self.client.grid()"), panel_method.index("await self.client.activate_panel(panel_id)"))
 
     def test_camera_management_ui_and_confirmed_delete_are_present(self):
-        source = (INTEGRATION / "www" / "viewpie-camera-manager.js").read_text(encoding="utf-8")
+        source = (INTEGRATION / "www" / "wallvision-camera-manager.js").read_text(encoding="utf-8")
         for label in ('"Добавить камеру"', '"Сохранить изменения"', '"Проверить RTSP"', '"Удалить камеру"'):
             self.assertIn(label, source)
         self.assertIn("window.confirm(", source)
@@ -251,7 +263,7 @@ class IntegrationSetupRegressionTests(unittest.TestCase):
         self.assertIn("await coordinator.async_reload_config()", panel_handler)
 
     def test_layout_editor_unwraps_panel_dto_before_loading(self):
-        source = (INTEGRATION / "www" / "viewpie-layout-editor.js").read_text(encoding="utf-8")
+        source = (INTEGRATION / "www" / "wallvision-layout-editor.js").read_text(encoding="utf-8")
         self.assertIn("const panel = response?.panel || response;", source)
 
 
@@ -263,7 +275,7 @@ class IntegrationSetupRegressionTests(unittest.TestCase):
         self.assertIn("await client.activate_panel(str(previous_active_panel))", handler)
 
     def test_editor_only_allows_square_merged_regions(self):
-        source = (INTEGRATION / "www" / "viewpie-layout-editor.js").read_text(encoding="utf-8")
+        source = (INTEGRATION / "www" / "wallvision-layout-editor.js").read_text(encoding="utf-8")
         self.assertIn("if (cells.length > 1 && height !== width)", source)
         self.assertIn("Прямоугольные объединения запрещены", source)
 
@@ -273,7 +285,7 @@ class IntegrationSetupRegressionTests(unittest.TestCase):
         self.assertNotIn("ViewpieRotationIntervalNumber(coordinator)", setup)
 
     def test_view_selector_finds_screen_switch_with_composed_friendly_name(self):
-        card = (INTEGRATION / "www" / "viewpie-view-selector.js").read_text(encoding="utf-8")
+        card = (INTEGRATION / "www" / "wallvision-view-selector.js").read_text(encoding="utf-8")
         self.assertIn('s.attributes?.icon === "mdi:pause-circle"', card)
         self.assertIn('.toLowerCase().includes("экран")', card)
         self.assertIn('s.entity_id.endsWith("_pause")', card)
@@ -296,7 +308,7 @@ class IntegrationSetupRegressionTests(unittest.TestCase):
         self.assertIn("await self.coordinator.async_pause()", screen)
 
     def test_system_manager_matches_device_prefixed_entities_and_opens_history(self):
-        source = (INTEGRATION / "www" / "viewpie-system-manager.js").read_text(encoding="utf-8")
+        source = (INTEGRATION / "www" / "wallvision-system-manager.js").read_text(encoding="utf-8")
         self.assertIn("state.attributes?.viewpie_entry_id", source)
         self.assertIn("name.endsWith(` ${alias}`)", source)
         self.assertIn('item.entity_id.split(".").pop()', source)
@@ -312,7 +324,7 @@ class IntegrationSetupRegressionTests(unittest.TestCase):
         self.assertIn('"viewpie_entry_id": coordinator.entry.entry_id', entity)
 
     def test_system_manager_card_contains_update_controls(self):
-        source = (INTEGRATION / "www" / "viewpie-system-manager.js").read_text(encoding="utf-8")
+        source = (INTEGRATION / "www" / "wallvision-system-manager.js").read_text(encoding="utf-8")
         self.assertIn("Обновление WallVision", source)
         self.assertIn("Проверить обновления", source)
         self.assertIn("Установить обновление", source)
@@ -371,7 +383,7 @@ class IntegrationSetupRegressionTests(unittest.TestCase):
         api = (INTEGRATION / "api_client.py").read_text(encoding="utf-8")
         coordinator = (INTEGRATION / "coordinator.py").read_text(encoding="utf-8")
         init = (INTEGRATION / "__init__.py").read_text(encoding="utf-8")
-        card = (INTEGRATION / "www" / "viewpie-view-selector.js").read_text(encoding="utf-8")
+        card = (INTEGRATION / "www" / "wallvision-view-selector.js").read_text(encoding="utf-8")
         self.assertIn('f"{API_PANELS}/order"', api)
         self.assertIn('async def reorder_panels(self, order: list[str])', api)
         self.assertIn('async def async_reorder_panels(self, order: list[str])', coordinator)
@@ -381,8 +393,8 @@ class IntegrationSetupRegressionTests(unittest.TestCase):
         self.assertIn('async _movePanel(panelId, delta)', card)
 
     def test_startup_panel_setting_is_in_system_management_card(self):
-        selector = (INTEGRATION / "www" / "viewpie-view-selector.js").read_text(encoding="utf-8")
-        manager = (INTEGRATION / "www" / "viewpie-system-manager.js").read_text(encoding="utf-8")
+        selector = (INTEGRATION / "www" / "wallvision-view-selector.js").read_text(encoding="utf-8")
+        manager = (INTEGRATION / "www" / "wallvision-system-manager.js").read_text(encoding="utf-8")
         self.assertNotIn("startupPanel", selector)
         self.assertIn('startupPanel: findNamed("select", ["стартовая панель"])', manager)
         screen_mode = manager.index('addSelectControl("После подачи питания на экран"')
@@ -390,7 +402,7 @@ class IntegrationSetupRegressionTests(unittest.TestCase):
         self.assertLess(screen_mode, startup_panel)
 
     def test_update_console_is_cleared_for_each_new_installation(self):
-        source = (INTEGRATION / "www" / "viewpie-system-manager.js").read_text(encoding="utf-8")
+        source = (INTEGRATION / "www" / "wallvision-system-manager.js").read_text(encoding="utf-8")
         self.assertIn("this._terminalClearPending = true", source)
         self.assertIn("this._terminalClearBaselineStartedAt", source)
         self.assertIn("Предыдущий журнал очищен", source)
@@ -409,7 +421,7 @@ class IntegrationSetupRegressionTests(unittest.TestCase):
         self.assertIn("previous = (self.data or {}).get(\"update_status\", {})", coordinator)
 
     def test_layout_editor_uses_camera_table_and_start_cell_size_constraints(self):
-        source = (INTEGRATION / "www" / "viewpie-layout-editor.js").read_text(encoding="utf-8")
+        source = (INTEGRATION / "www" / "wallvision-layout-editor.js").read_text(encoding="utf-8")
         self.assertIn("_renderCameraPicker", source)
         self.assertIn('this._el("th", {}, "Название камеры")', source)
         self.assertIn('class: "picker-camera"', source)
@@ -422,7 +434,7 @@ class IntegrationSetupRegressionTests(unittest.TestCase):
         self.assertNotIn("select.title = \"Выберите одну камеру", source)
 
     def test_update_button_tracks_running_and_installed_versions(self):
-        card = (INTEGRATION / "www" / "viewpie-system-manager.js").read_text(encoding="utf-8")
+        card = (INTEGRATION / "www" / "wallvision-system-manager.js").read_text(encoding="utf-8")
         self.assertIn("Идёт установка", card)
         self.assertIn("Установлена ", card)
         self.assertIn('installJournal.status === "failed"', card)
@@ -438,7 +450,7 @@ class IntegrationSetupRegressionTests(unittest.TestCase):
 
 
     def test_layout_editor_allows_geometric_merge_and_confirms_overwrite(self):
-        source = (INTEGRATION / "www" / "viewpie-layout-editor.js").read_text(encoding="utf-8")
+        source = (INTEGRATION / "www" / "wallvision-layout-editor.js").read_text(encoding="utf-8")
         self.assertIn("const overlappingRegions = regions.filter", source)
         self.assertIn("Затереть и продолжить", source)
         self.assertIn("Отменить", source)
@@ -446,14 +458,14 @@ class IntegrationSetupRegressionTests(unittest.TestCase):
         self.assertNotIn("if (!free) continue", source)
 
     def test_camera_preview_sends_home_assistant_access_token(self):
-        source = (INTEGRATION / "www" / "viewpie-layout-editor.js").read_text(encoding="utf-8")
+        source = (INTEGRATION / "www" / "wallvision-layout-editor.js").read_text(encoding="utf-8")
         self.assertIn("this._hass?.auth?.data?.access_token", source)
         self.assertIn("Authorization: `Bearer ${accessToken}`", source)
 
 
 
     def test_layout_editor_supports_16x16_and_compact_controls_follow_create(self):
-        source = (INTEGRATION / "www" / "viewpie-layout-editor.js").read_text(encoding="utf-8")
+        source = (INTEGRATION / "www" / "wallvision-layout-editor.js").read_text(encoding="utf-8")
         self.assertIn("this._clamp(config.rows ?? 2, 1, 16)", source)
         self.assertIn('max:"16"', source)
         self.assertIn("Размер квадратной сетки (1–16)", source)
@@ -465,14 +477,14 @@ class IntegrationSetupRegressionTests(unittest.TestCase):
         self.assertIn(".panel-button.add{font-size:clamp(10px,12cqi,16px)}", source)
 
     def test_view_selector_keeps_two_wide_actions_and_three_column_choices(self):
-        source = (INTEGRATION / "www" / "viewpie-view-selector.js").read_text(encoding="utf-8")
+        source = (INTEGRATION / "www" / "wallvision-view-selector.js").read_text(encoding="utf-8")
         self.assertIn(".top-actions button{grid-column:span 3", source)
         self.assertIn(".choice-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))", source)
         self.assertIn("Выключить экран", source)
         self.assertIn("Обновить", source)
 
     def test_system_manager_places_startup_panel_after_screen_boot_mode_and_groups_updates(self):
-        source = (INTEGRATION / "www" / "viewpie-system-manager.js").read_text(encoding="utf-8")
+        source = (INTEGRATION / "www" / "wallvision-system-manager.js").read_text(encoding="utf-8")
         self.assertLess(source.index('addSelectControl("После подачи питания на экран"'),
                         source.index('addSelectControl("Панель при запуске"'))
         self.assertIn(".update-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))", source)
@@ -483,7 +495,7 @@ class IntegrationSetupRegressionTests(unittest.TestCase):
         self.assertIn('restartHa.textContent = "Перезапустить HA"', source)
 
     def test_integration_update_discovery_handles_callws_payload_and_falls_back_to_hacs(self):
-        source = (INTEGRATION / "www" / "viewpie-system-manager.js").read_text(encoding="utf-8")
+        source = (INTEGRATION / "www" / "wallvision-system-manager.js").read_text(encoding="utf-8")
         self.assertIn("const normalizeRepositoryList = response =>", source)
         self.assertIn("const payload = response?.result ?? response", source)
         self.assertIn("if (Array.isArray(payload)) return payload", source)
@@ -500,7 +512,7 @@ if __name__ == "__main__":
 
 
     def test_system_manager_exposes_live_settings_and_formats_uptime(self):
-        source = (INTEGRATION / "www" / "viewpie-system-manager.js").read_text(encoding="utf-8")
+        source = (INTEGRATION / "www" / "wallvision-system-manager.js").read_text(encoding="utf-8")
         for required in (
             'callService("switch"',
             'callService("number", "set_value"',
@@ -514,7 +526,7 @@ if __name__ == "__main__":
 
 
     def test_update_console_formats_timestamps_in_home_assistant_timezone_and_scrolls_to_latest_line(self):
-        source = (INTEGRATION / "www" / "viewpie-system-manager.js").read_text(encoding="utf-8")
+        source = (INTEGRATION / "www" / "wallvision-system-manager.js").read_text(encoding="utf-8")
         self.assertIn('this._hass?.config?.time_zone', source)
         self.assertIn('new Intl.DateTimeFormat("ru-RU"', source)
         self.assertIn('formatter.format(date)', source)
