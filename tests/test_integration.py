@@ -474,3 +474,28 @@ async def test_screen_power_mode_and_hardware_decoder_limit_controls(hass, mock_
         blocking=True,
     )
     mock_client.update_settings.assert_awaited_with(hardware_decoder_limit=9)
+
+
+async def test_hdmi_cec_tv_services(hass: HomeAssistant, mock_client):
+    await _add_entry(hass)
+
+    await hass.services.async_call(DOMAIN, "show_tv", {}, blocking=True)
+    mock_client.show_tv.assert_awaited_once_with()
+
+    await hass.services.async_call(DOMAIN, "return_tv", {}, blocking=True)
+    mock_client.return_tv.assert_awaited_once_with()
+
+
+async def test_hdmi_cec_tv_services_require_entry_id_when_multiple_devices(hass: HomeAssistant, mock_client):
+    await _add_entry(hass)
+    # A second configured device makes source switching ambiguous.
+    from custom_components.viewpie import WallVisionRuntimeData
+
+    entry = next(iter(hass.config_entries.async_entries(DOMAIN)))
+    second = hass.config_entries.async_entries(DOMAIN)[0]
+    second_runtime = hass.data[DOMAIN][entry.entry_id]
+    hass.data[DOMAIN]["second-test-entry"] = second_runtime
+
+    with pytest.raises(HomeAssistantError):
+        await hass.services.async_call(DOMAIN, "show_tv", {}, blocking=True)
+    mock_client.show_tv.assert_not_awaited()
