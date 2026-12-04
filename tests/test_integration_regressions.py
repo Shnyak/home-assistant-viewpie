@@ -22,9 +22,9 @@ class IntegrationSetupRegressionTests(unittest.TestCase):
 
     def test_lovelace_cards_discover_selects_by_stable_entity_icons(self):
         expected = {
-            "viewpie-layout-editor.js": ("mdi:view-dashboard", "mdi:fullscreen"),
-            "viewpie-camera-manager.js": ("mdi:fullscreen",),
-            "viewpie-view-selector.js": ("mdi:view-dashboard", "mdi:fullscreen"),
+            "wallvision-layout-editor.js": ("mdi:view-dashboard", "mdi:fullscreen"),
+            "wallvision-camera-manager.js": ("mdi:fullscreen",),
+            "wallvision-view-selector.js": ("mdi:view-dashboard", "mdi:fullscreen"),
         }
         for filename, icons in expected.items():
             source = (INTEGRATION / "www" / filename).read_text(encoding="utf-8")
