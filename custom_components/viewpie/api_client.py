@@ -221,7 +221,7 @@ class WallVisionApiClient:
         return result if isinstance(result, dict) else {}
 
     async def return_tv(self) -> dict[str, Any]:
-        """Restore the HDMI source that was active before WallVision."""
+        """Ask the TV to leave WallVision and resume its prior source, if supported."""
         result = await self._request("POST", API_TV_RETURN, request_timeout=ClientTimeout(total=12))
         return result if isinstance(result, dict) else {}
 
