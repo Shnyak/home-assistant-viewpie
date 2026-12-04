@@ -65,5 +65,5 @@ jobs:
           TAG="v${VERSION}"
           gh release create "${TAG}" \
             --target "${GITHUB_SHA}" \
-            --title "Viewpie Home Assistant integration ${TAG}" \
-            --notes "Stable test release. Validate on Home Assistant with the matching Viewpie fork version."
+            --title "WallVision Home Assistant integration ${TAG}" \
+            --notes "Stable test release. Validate on Home Assistant with the matching WallVision application version."
