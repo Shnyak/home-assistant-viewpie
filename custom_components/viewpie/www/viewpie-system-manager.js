@@ -1,4 +1,4 @@
-class ViewpieSystemManager extends HTMLElement {
+class WallVisionSystemManager extends HTMLElement {
   setConfig(config) {
     this._config = config || {};
     this._entryId = this._config.entry_id || "";
@@ -9,12 +9,12 @@ class ViewpieSystemManager extends HTMLElement {
     this._hass = hass;
     const states = Object.values(hass?.states || {});
     // Config-entry IDs are not exposed in hass.states. The integration adds
-    // its own stable attribute so cards can safely scope multiple Viewpie devices.
+    // its own stable attribute so cards can safely scope multiple WallVision devices.
     const belongsToEntry = state => !this._entryId ||
       String(state.attributes?.viewpie_entry_id || "") === this._entryId;
     const normalize = value => String(value || "")
       .toLocaleLowerCase()
-      .replace(/^viewpie\s*/, "")
+      .replace(/^(?:viewpie|wallvision)\s*/i, "")
       .replace(/[^a-zа-яё0-9]+/giu, " ")
       .trim();
     const wanted = [
@@ -68,8 +68,8 @@ class ViewpieSystemManager extends HTMLElement {
     };
     const buttons = states.filter(s => s.entity_id.startsWith("button.") && belongsToEntry(s));
     const restartName = normalize("Перезагрузить Raspberry Pi");
-    this._checkUpdateButton = buttons.find(s => normalize(s.attributes?.friendly_name).endsWith(normalize("Проверить обновления Viewpie"))) || null;
-    this._installUpdateButton = buttons.find(s => normalize(s.attributes?.friendly_name).endsWith(normalize("Установить обновление Viewpie"))) || null;
+    this._checkUpdateButton = buttons.find(s => normalize(s.attributes?.friendly_name).endsWith(normalize("Проверить обновления WallVision"))) || null;
+    this._installUpdateButton = buttons.find(s => normalize(s.attributes?.friendly_name).endsWith(normalize("Установить обновление WallVision"))) || null;
     this._button = buttons.find(s => {
       const name = normalize(s.attributes?.friendly_name);
       return name === restartName || name.endsWith(` ${restartName}`);
@@ -368,7 +368,7 @@ class ViewpieSystemManager extends HTMLElement {
     });
     const updateSection = document.createElement("div");
     updateSection.className = "section";
-    updateSection.textContent = "Обновление Viewpie";
+    updateSection.textContent = "Обновление WallVision";
     const updateActions = document.createElement("div");
     updateActions.className = "update-actions";
 
@@ -411,7 +411,7 @@ class ViewpieSystemManager extends HTMLElement {
       !this._installUpdateButton || this._installUpdateButton.state === "unavailable";
     installButton.addEventListener("click", async () => {
       if (!this._hass || !this._installUpdateButton) return;
-      if (!window.confirm("Установить последнюю проверенную версию Viewpie? Видеостена временно перезапустится.")) return;
+      if (!window.confirm("Установить последнюю проверенную версию WallVision? Видеостена временно перезапустится.")) return;
       installButton.disabled = true;
       this._terminalClearBaselineStartedAt = this._updateJournal?.started_at || "";
       this._terminalClearPending = true;
@@ -434,7 +434,7 @@ class ViewpieSystemManager extends HTMLElement {
       updateHint.style.whiteSpace = "pre-line";
       updateHint.style.overflowWrap = "anywhere";
       updateHint.textContent =
-        `Установлена старая версия ${updateAttrs.installed_version || ""}. Её встроенный установщик не может проверить новый Debian-пакет. Для первого перехода на ${latestVersion || updateAttrs.latest_version || "0.2.27-fork"} выполните на Raspberry Pi по SSH:\n\n${bootstrapCommand}\n\nСкрипт проверит архитектуру и SHA-256, установит Viewpie и автоматически перезагрузит Raspberry Pi.`;
+        `Установлена старая версия ${updateAttrs.installed_version || ""}. Её встроенный установщик не может проверить новый Debian-пакет. Для первого перехода на ${latestVersion || updateAttrs.latest_version || "0.2.27-fork"} выполните на Raspberry Pi по SSH:\n\n${bootstrapCommand}\n\nСкрипт проверит архитектуру и SHA-256, установит WallVision и автоматически перезагрузит Raspberry Pi.`;
       const copyBootstrap = document.createElement("button");
       copyBootstrap.textContent = "Копировать команду первоначального обновления";
       copyBootstrap.addEventListener("click", async () => {
@@ -465,23 +465,23 @@ class ViewpieSystemManager extends HTMLElement {
       });
       updateActions.insertBefore(copyBootstrap, installButton);
     } else if (installInProgress) {
-      updateHint.textContent = "Обновление выполняется. После завершения Viewpie автоматически перезагрузит Raspberry Pi.";
+      updateHint.textContent = "Обновление выполняется. После завершения WallVision автоматически перезагрузит Raspberry Pi.";
     } else if (installJournal.status === "failed") {
       updateHint.textContent = `Предыдущая установка завершилась ошибкой: ${installJournal.error || installJournal.message || "подробности в журнале ниже"}. После устранения причины нажмите «Проверить обновления».`;
     } else if (installedAfterSuccess) {
-      updateHint.textContent = `Установлена версия Viewpie ${installedVersion || latestVersion || ""}. Нажмите «Проверить обновления», чтобы проверить наличие следующей версии.`;
+      updateHint.textContent = `Установлена версия WallVision ${installedVersion || latestVersion || ""}. Нажмите «Проверить обновления», чтобы проверить наличие следующей версии.`;
     } else if (updateAvailable === "Нет") {
-      updateHint.textContent = `Обновлений нет. Установлена последняя версия Viewpie ${updateAttrs.installed_version || latestVersion || ""}.`;
+      updateHint.textContent = `Обновлений нет. Установлена последняя версия WallVision ${updateAttrs.installed_version || latestVersion || ""}.`;
     } else if (updateAvailable === "Да" && updateAttrs.manual_check_required) {
-      updateHint.textContent = `Автоматически обнаружена новая версия Viewpie ${latestVersion || updateAttrs.latest_version || ""}. Нажмите «Проверить обновления», чтобы подтвердить её и включить установку.`;
+      updateHint.textContent = `Автоматически обнаружена новая версия WallVision ${latestVersion || updateAttrs.latest_version || ""}. Нажмите «Проверить обновления», чтобы подтвердить её и включить установку.`;
     } else if (updateAvailable === "Да") {
       updateHint.textContent = this._installUpdateButton?.state === "unavailable"
         ? `Доступна версия ${latestVersion || updateAttrs.latest_version || ""}, но установка пока недоступна: проверьте наличие пакета, SHA-256 и токена обновления.`
-        : `Доступно обновление Viewpie до версии ${latestVersion || updateAttrs.latest_version || ""}. Пакет и контрольная сумма проверяются перед установкой.`;
+        : `Доступно обновление WallVision до версии ${latestVersion || updateAttrs.latest_version || ""}. Пакет и контрольная сумма проверяются перед установкой.`;
     } else if (updateAvailable === "Ошибка проверки") {
       updateHint.textContent = `Не удалось проверить обновления: ${updateAttrs.check_message || "ошибка соединения с GitHub"}. Попробуйте ещё раз.`;
     } else if (updateAvailable === "Неизвестно") {
-      updateHint.textContent = "Не удалось получить состояние обновлений. Проверьте соединение с Viewpie.";
+      updateHint.textContent = "Не удалось получить состояние обновлений. Проверьте соединение с WallVision.";
     } else {
       updateHint.textContent = "Проверка ещё не выполнялась. Нажмите «Проверить обновления», чтобы получить актуальный результат.";
     }
@@ -505,7 +505,7 @@ class ViewpieSystemManager extends HTMLElement {
       const store = this._integrationStore;
       if (!this._hass || !release?.tag_name || !repositoryId || !store) return;
       const storeLabel = store === "marketplace" ? "Marketplace" : "HACS";
-      if (!window.confirm("Установить интеграцию Viewpie " + release.tag_name + " через " + storeLabel + "? После установки потребуется перезапустить Home Assistant.")) return;
+      if (!window.confirm("Установить интеграцию WallVision " + release.tag_name + " через " + storeLabel + "? После установки потребуется перезапустить Home Assistant.")) return;
       integrationInstall.disabled = true;
       integrationUpdateStatus.textContent = "Устанавливаем " + release.tag_name + " через " + storeLabel + "…";
       try {
@@ -565,7 +565,7 @@ class ViewpieSystemManager extends HTMLElement {
             const response = await this._hass.callWS(manager.command);
             const repositories = normalizeRepositoryList(response);
             const candidate = repositories.find(item =>
-              String(item.full_name || "").trim().toLowerCase() === "shnyak/home-assistant-viewpie"
+              String(item.full_name || "").trim().toLowerCase() === "shnyak/wallvision-home-assistant-integration"
             );
             if (candidate && candidate.installed === true) {
               store = manager.store;
@@ -579,7 +579,7 @@ class ViewpieSystemManager extends HTMLElement {
         if (!repository) {
           integrationUpdateStatus.textContent = lookupErrors.length === managers.length
             ? "Не удалось получить список репозиториев Marketplace и HACS. " + lookupErrors.join("; ")
-            : "Репозиторий Viewpie не найден среди установленных в Marketplace или HACS. Проверьте, что он добавлен и установлен в одном из менеджеров.";
+            : "Репозиторий WallVision не найден среди установленных в Marketplace или HACS. Проверьте, что он добавлен и установлен в одном из менеджеров.";
           return;
         }
         const current = String(repository.installed_version || "0.0.0").replace(/^v/i,"");
@@ -653,7 +653,7 @@ class ViewpieSystemManager extends HTMLElement {
     copyLog.disabled = waitingForNewUpdate;
     copyLog.addEventListener("click", async () => {
       const report = [
-        "Viewpie update diagnostic report",
+        "WallVision update diagnostic report",
         `status: ${journal.status || "unknown"}`,
         `phase: ${journal.phase || "unknown"}`,
         `message: ${journal.message || ""}`,
@@ -750,9 +750,9 @@ class ViewpieSystemManager extends HTMLElement {
   static getStubConfig() { return {title:"Управление системой"}; }
 }
 if (!customElements.get("viewpie-system-manager")) {
-  customElements.define("viewpie-system-manager", ViewpieSystemManager);
+  customElements.define("viewpie-system-manager", WallVisionSystemManager);
 }
 window.customCards = window.customCards || [];
 if (!window.customCards.some(card => card.type === "viewpie-system-manager")) {
-  window.customCards.push({type:"viewpie-system-manager",name:"Viewpie — управление системой",description:"Состояние системы, сенсоры и перезагрузка Raspberry Pi"});
+  window.customCards.push({type:"viewpie-system-manager",name:"WallVision — управление системой",description:"Состояние системы, сенсоры и перезагрузка Raspberry Pi"});
 }
