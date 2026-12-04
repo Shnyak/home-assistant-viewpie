@@ -10,7 +10,7 @@ show_tv:
 
 return_tv:
   name: Return TV to previous input
-  description: Restore the last HDMI source observed before WallVision was selected.
+  description: Ask the TV to leave the WallVision input. The TV decides which source to show next; this varies by TV model.
   fields:
     entry_id:
       required: false
