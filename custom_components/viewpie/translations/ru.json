@@ -2,19 +2,19 @@
   "config": {
     "step": {
       "user": {
-        "title": "Подключение к Viewpie",
-        "description": "Укажите адрес устройства и токен, показанный установщиком Viewpie. Один и тот же токен защищает весь HTTP API, перезагрузку и обновление.",
+        "title": "Подключение к WallVision",
+        "description": "Укажите адрес устройства и токен, показанный установщиком WallVision. Один и тот же токен защищает весь HTTP API, перезагрузку и обновление.",
         "data": {
           "host": "IP-адрес или имя хоста",
           "port": "Порт",
           "api_key": "API-токен (если не указан токен перезагрузки)",
-          "restart_token": "Токен службы Viewpie"
+          "restart_token": "Токен службы WallVision"
         }
       }
     },
     "error": {
       "cannot_connect": "Не удалось подключиться к устройству",
-      "missing_api_token": "Введите токен, показанный установщиком Viewpie",
+      "missing_api_token": "Введите токен, показанный установщиком WallVision",
       "unknown": "Неизвестная ошибка"
     },
     "abort": {
@@ -24,10 +24,10 @@
   "options": {
     "step": {
       "init": {
-        "title": "Токен службы Viewpie",
-        "description": "Укажите токен службы, который используется для всего API Viewpie и перезагрузки Raspberry Pi.",
+        "title": "Токен службы WallVision",
+        "description": "Укажите токен службы, который используется для всего API WallVision и перезагрузки Raspberry Pi.",
         "data": {
-          "restart_token": "Токен службы Viewpie"
+          "restart_token": "Токен службы WallVision"
         }
       }
     }
