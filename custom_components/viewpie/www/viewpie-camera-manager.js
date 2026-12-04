@@ -1,4 +1,4 @@
-class ViewpieCameraManager extends HTMLElement {
+class WallVisionCameraManager extends HTMLElement {
   setConfig(config) {
     if (!config || typeof config !== "object") throw new Error("A card configuration object is required");
     this._config = config;
@@ -64,8 +64,8 @@ class ViewpieCameraManager extends HTMLElement {
       .error{color:var(--error-color)}.camera-list{margin:12px 0;padding-left:20px}
     `;
     const card=this._el("ha-card");
-    card.append(this._el("h2",{},this._config.title || "Управление камерами Viewpie"));
-    card.append(this._el("p",{class:"muted"},"Добавление, редактирование, проверка RTSP и удаление камер Viewpie. Изменение параметров камеры применяется сразу. Новую камеру добавьте в раскладку нужной панели."));
+    card.append(this._el("h2",{},this._config.title || "Управление камерами WallVision"));
+    card.append(this._el("p",{class:"muted"},"Добавление, редактирование, проверка RTSP и удаление камер WallVision. Изменение параметров камеры применяется сразу. Новую камеру добавьте в раскладку нужной панели."));
     card.append(this._el("p",{class:"muted"},"Автоматически заполняет свободные аппаратные слоты по имени камеры после явно выбранных Hardware-камер; Software всегда декодируется процессором. Hardware — приоритет аппаратного декодирования с автоматическим переходом на программное при ошибке. Отдельный основной поток в полноэкранном режиме также использует программное декодирование, чтобы не занимать слот сетки."));
     const fields=this._el("div",{class:"fields"});
     const select=this._el("select");
@@ -137,7 +137,7 @@ class ViewpieCameraManager extends HTMLElement {
       if(operation==="test"){
         const result=await this._hass.callWS({type:"call_service",domain:"viewpie",service:"test_camera",service_data:data,return_response:true});
         const value=result?.response||result||{};
-        this._status=value.ok?`RTSP доступен. Задержка: ${value.latency_ms??"—"} мс.`:`RTSP недоступен: ${value.error||"Viewpie не подтвердил соединение"}`;
+        this._status=value.ok?`RTSP доступен. Задержка: ${value.latency_ms??"—"} мс.`:`RTSP недоступен: ${value.error||"WallVision не подтвердил соединение"}`;
         this._error=!value.ok;
       }else{
         data.operation=operation;
@@ -160,9 +160,9 @@ class ViewpieCameraManager extends HTMLElement {
   static getConfigElement(){return document.createElement("viewpie-card-config-editor");}
   static getStubConfig(){return {title:"Управление камерами"};}
 }
-if(!customElements.get("viewpie-camera-manager"))customElements.define("viewpie-camera-manager",ViewpieCameraManager);
+if(!customElements.get("viewpie-camera-manager"))customElements.define("viewpie-camera-manager",WallVisionCameraManager);
 window.customCards=window.customCards||[];
 if(!window.customCards.some(card=>card.type==="viewpie-camera-manager"))window.customCards.push({
-  type:"viewpie-camera-manager",name:"Управление камерами Viewpie",
-  description:"Отдельная карточка добавления, редактирования, проверки и удаления камер Viewpie"
+  type:"viewpie-camera-manager",name:"Управление камерами WallVision",
+  description:"Отдельная карточка добавления, редактирования, проверки и удаления камер WallVision"
 });
