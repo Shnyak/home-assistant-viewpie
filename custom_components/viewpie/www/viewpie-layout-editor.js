@@ -1,4 +1,4 @@
-class ViewpieLayoutEditor extends HTMLElement {
+class WallVisionLayoutEditor extends HTMLElement {
   setConfig(config) {
     if (!config || typeof config !== "object") throw new Error("A card configuration object is required");
     this._config = config;
@@ -137,7 +137,7 @@ class ViewpieLayoutEditor extends HTMLElement {
       @media(max-width:420px){.actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
     `;
     const card = this._el("ha-card");
-    card.append(this._el("h2", {}, this._config.title || "Редактор раскладки Viewpie"));
+    card.append(this._el("h2", {}, this._config.title || "Редактор раскладки WallVision"));
 
     const panelButtons = this._el("div", {class:"panel-buttons"});
     (this._panelOptions || []).forEach(panelId => {
@@ -292,7 +292,7 @@ class ViewpieLayoutEditor extends HTMLElement {
         if (!blob.type.toLowerCase().includes("image/jpeg")) continue;
         this._cameraPreviewUrls.set(camera, URL.createObjectURL(blob));
       } catch (err) {
-        console.warn(`Viewpie stored preview unavailable for camera "${camera}":`, err);
+        console.warn(`WallVision stored preview unavailable for camera "${camera}":`, err);
       }
     }
     this._loadingStoredPreviews = false;
@@ -334,7 +334,7 @@ class ViewpieLayoutEditor extends HTMLElement {
         failed++;
         const detail = err?.message || String(err);
         failures.push(camera + ": " + detail);
-        console.warn(`Viewpie preview failed for camera "${camera}":`, err);
+        console.warn(`WallVision preview failed for camera "${camera}":`, err);
       }
       this._previewLoadedCount++;
       this._status = `Обновляю превью: ${this._previewLoadedCount} из ${cameras.length}${failed ? `; ошибок: ${failed}` : ""}…`;
@@ -704,7 +704,7 @@ class ViewpieLayoutEditor extends HTMLElement {
     const response = this._panelDetails?.[panelId];
     const panel = response?.panel || response;
     if (!panel) {
-      this._status = "Детали панели пока недоступны. Обновите страницу или проверьте API Viewpie.";
+      this._status = "Детали панели пока недоступны. Обновите страницу или проверьте API WallVision.";
       this._error = true;
       this._render();
       return;
@@ -798,7 +798,7 @@ class ViewpieLayoutEditor extends HTMLElement {
     const panelId = this._selectedPanel;
     if (!panelId || !this._hass) return;
     const panelName = this._panelName || panelId;
-    if (!window.confirm("Удалить панель «" + panelName + "» (" + panelId + ") из Viewpie? Это действие нельзя отменить.")) return;
+    if (!window.confirm("Удалить панель «" + panelName + "» (" + panelId + ") из WallVision? Это действие нельзя отменить.")) return;
     button.disabled = true;
     this._status = "Удаляю панель «" + panelName + "»…";
     this._error = false;
@@ -832,14 +832,14 @@ class ViewpieLayoutEditor extends HTMLElement {
 }
 
 if (!customElements.get("viewpie-layout-editor")) {
-  customElements.define("viewpie-layout-editor", ViewpieLayoutEditor);
+  customElements.define("viewpie-layout-editor", WallVisionLayoutEditor);
 }
 
 window.customCards = window.customCards || [];
 if (!window.customCards.some(card => card.type === "viewpie-layout-editor")) {
   window.customCards.push({
     type: "viewpie-layout-editor",
-    name: "Viewpie — управление раскладкой",
-    description: "Создание новой раскладки камеры Viewpie из сетки"
+    name: "WallVision — управление раскладкой",
+    description: "Создание новой раскладки камеры WallVision из сетки"
   });
 }
