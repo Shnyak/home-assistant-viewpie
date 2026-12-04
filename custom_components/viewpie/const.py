@@ -13,7 +13,7 @@ CONF_PORT = "port"
 CONF_API_KEY = "api_key"
 CONF_RESTART_TOKEN = "restart_token"
 DEFAULT_PORT = 8080
-DEFAULT_NAME = "WallVision"
+DEFAULT_NAME = "Viewpie"
 
 API_STATUS = "/api/status"
 API_PAUSE = "/api/pause"
