@@ -1,7 +1,7 @@
 """
 This file was generated with assistance from Qwen AI.
 
-Related project: https://github.com/snoack/viewpie
+Related project: https://github.com/snoack/WallVision
 SPDX-License-Identifier: Apache-2.0
 """
 
@@ -29,7 +29,7 @@ async def async_setup_entry(
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Set up viewpie button entities."""
+    """Set up WallVision button entities."""
     coordinator: WallVisionCoordinator = hass.data[DOMAIN][entry.entry_id].coordinator
     async_add_entities(
         [
