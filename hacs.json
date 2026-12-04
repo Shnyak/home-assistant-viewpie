@@ -1,5 +1,5 @@
 {
-  "name": "Viewpie Camera Wall",
+  "name": "WallVision Camera Wall",
   "render_readme": true,
   "domains": ["switch", "select", "number", "button", "sensor", "binary_sensor"],
   "iot_class": "local_polling"
