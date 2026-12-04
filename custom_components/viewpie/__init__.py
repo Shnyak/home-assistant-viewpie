@@ -151,11 +151,17 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
     except (OSError, ValueError):
         version = "0"
     cards = (
-        ("viewpie-card-editor.js", "/viewpie/viewpie-card-editor.js", "card configuration editor"),
-        ("viewpie-layout-editor.js", "/viewpie/viewpie-layout-editor.js", "layout editor"),
-        ("viewpie-camera-manager.js", "/viewpie/viewpie-camera-manager.js", "camera manager"),
-        ("viewpie-view-selector.js", "/viewpie/viewpie-view-selector.js", "view selector"),
-        ("viewpie-system-manager.js", "/viewpie/viewpie-system-manager.js", "system manager"),
+        ("wallvision-card-editor.js", "/wallvision/wallvision-card-editor.js", "card configuration editor"),
+        ("wallvision-layout-editor.js", "/wallvision/wallvision-layout-editor.js", "layout editor"),
+        ("wallvision-camera-manager.js", "/wallvision/wallvision-camera-manager.js", "camera manager"),
+        ("wallvision-view-selector.js", "/wallvision/wallvision-view-selector.js", "view selector"),
+        ("wallvision-system-manager.js", "/wallvision/wallvision-system-manager.js", "system manager"),
+        # Old resource URLs remain available for saved dashboards and YAML Lovelace.
+        ("viewpie-card-editor.js", "/viewpie/viewpie-card-editor.js", "legacy card configuration editor"),
+        ("viewpie-layout-editor.js", "/viewpie/viewpie-layout-editor.js", "legacy layout editor"),
+        ("viewpie-camera-manager.js", "/viewpie/viewpie-camera-manager.js", "legacy camera manager"),
+        ("viewpie-view-selector.js", "/viewpie/viewpie-view-selector.js", "legacy view selector"),
+        ("viewpie-system-manager.js", "/viewpie/viewpie-system-manager.js", "legacy system manager"),
     )
     if hass.http is None:
         _LOGGER.debug("Skipping WallVision Lovelace cards: HTTP is unavailable")
