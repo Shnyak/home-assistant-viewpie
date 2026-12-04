@@ -16,10 +16,10 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .api_client import ViewpieConnectionError
+from .api_client import WallVisionConnectionError
 from .const import DOMAIN
-from .coordinator import ViewpieCoordinator
-from .entity import ViewpieEntity
+from .coordinator import WallVisionCoordinator
+from .entity import WallVisionEntity
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -29,24 +29,24 @@ async def async_setup_entry(
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Set up viewpie switch entities."""
-    coordinator: ViewpieCoordinator = hass.data[DOMAIN][entry.entry_id].coordinator
+    """Set up WallVision switch entities."""
+    coordinator: WallVisionCoordinator = hass.data[DOMAIN][entry.entry_id].coordinator
     async_add_entities(
         [
-            ViewpiePauseSwitch(coordinator),
-            ViewpiePauseOffScreenSwitch(coordinator),
-            ViewpieDebugOverlaySwitch(coordinator),
+            WallVisionPauseSwitch(coordinator),
+            WallVisionPauseOffScreenSwitch(coordinator),
+            WallVisionDebugOverlaySwitch(coordinator),
         ]
     )
 
 
-class ViewpiePauseSwitch(ViewpieEntity, SwitchEntity):
+class WallVisionPauseSwitch(WallVisionEntity, SwitchEntity):
     """Switch the camera wall screen off / on."""
 
     _attr_name = "Экран"
     _attr_icon = "mdi:pause-circle"
 
-    def __init__(self, coordinator: ViewpieCoordinator) -> None:
+    def __init__(self, coordinator: WallVisionCoordinator) -> None:
         """Initialize the pause switch."""
         super().__init__(coordinator)
         self._attr_unique_id = f"{coordinator.entry.entry_id}_pause"
@@ -60,22 +60,22 @@ class ViewpiePauseSwitch(ViewpieEntity, SwitchEntity):
         """Turn the camera wall screen on."""
         try:
             await self.coordinator.async_resume()
-        except ViewpieConnectionError as err:
-            raise HomeAssistantError(f"Failed to resume viewpie: {err}") from err
+        except WallVisionConnectionError as err:
+            raise HomeAssistantError(f"Failed to resume WallVision: {err}") from err
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn the camera wall screen off."""
         try:
             await self.coordinator.async_pause()
-        except ViewpieConnectionError as err:
-            raise HomeAssistantError(f"Failed to pause viewpie: {err}") from err
-class ViewpieDebugOverlaySwitch(ViewpieEntity, SwitchEntity):
+        except WallVisionConnectionError as err:
+            raise HomeAssistantError(f"Failed to pause WallVision: {err}") from err
+class WallVisionDebugOverlaySwitch(WallVisionEntity, SwitchEntity):
     """Enable or disable the readable diagnostics overlay on the camera wall."""
 
     _attr_name = "Диагностическая информация"
     _attr_icon = "mdi:monitor-eye"
 
-    def __init__(self, coordinator: ViewpieCoordinator) -> None:
+    def __init__(self, coordinator: WallVisionCoordinator) -> None:
         """Initialize the debug overlay switch."""
         super().__init__(coordinator)
         self._attr_unique_id = f"{coordinator.entry.entry_id}_debug_overlay"
@@ -96,28 +96,28 @@ class ViewpieDebugOverlaySwitch(ViewpieEntity, SwitchEntity):
         """Enable diagnostics on the native renderer."""
         try:
             await self.coordinator.async_update_settings(debug_overlay=True)
-        except ViewpieConnectionError as err:
+        except WallVisionConnectionError as err:
             raise HomeAssistantError(
-                f"Failed to enable Viewpie diagnostics: {err}"
+                f"Failed to enable WallVision diagnostics: {err}"
             ) from err
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Disable diagnostics on the native renderer."""
         try:
             await self.coordinator.async_update_settings(debug_overlay=False)
-        except ViewpieConnectionError as err:
+        except WallVisionConnectionError as err:
             raise HomeAssistantError(
-                f"Failed to disable Viewpie diagnostics: {err}"
+                f"Failed to disable WallVision diagnostics: {err}"
             ) from err
 
 
-class ViewpiePauseOffScreenSwitch(ViewpieEntity, SwitchEntity):
+class WallVisionPauseOffScreenSwitch(WallVisionEntity, SwitchEntity):
     """Switch for auto-pause when the screen is off (settings-backed)."""
 
     _attr_name = "Авто пауза видео"
     _attr_icon = "mdi:monitor-off"
 
-    def __init__(self, coordinator: ViewpieCoordinator) -> None:
+    def __init__(self, coordinator: WallVisionCoordinator) -> None:
         """Initialize the setting switch."""
         super().__init__(coordinator)
         self._attr_unique_id = f"{coordinator.entry.entry_id}_pause_off_screen"
@@ -138,7 +138,7 @@ class ViewpiePauseOffScreenSwitch(ViewpieEntity, SwitchEntity):
         """Enable auto-pause on screen off."""
         try:
             await self.coordinator.async_update_settings(pause_off_screen=True)
-        except ViewpieConnectionError as err:
+        except WallVisionConnectionError as err:
             raise HomeAssistantError(
                 f"Failed to update viewpie settings: {err}"
             ) from err
@@ -147,7 +147,7 @@ class ViewpiePauseOffScreenSwitch(ViewpieEntity, SwitchEntity):
         """Disable auto-pause on screen off."""
         try:
             await self.coordinator.async_update_settings(pause_off_screen=False)
-        except ViewpieConnectionError as err:
+        except WallVisionConnectionError as err:
             raise HomeAssistantError(
                 f"Failed to update viewpie settings: {err}"
             ) from err
