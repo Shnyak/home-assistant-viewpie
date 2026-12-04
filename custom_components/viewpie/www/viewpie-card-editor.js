@@ -1,4 +1,4 @@
-class ViewpieCardConfigEditor extends HTMLElement {
+class WallVisionCardConfigEditor extends HTMLElement {
   setConfig(config) {
     this._config = { ...config };
     this._render();
@@ -32,7 +32,7 @@ class ViewpieCardConfigEditor extends HTMLElement {
     root.append(style);
     this._addTextField(root, "Заголовок карточки", "title", "Название, отображаемое над карточкой");
     this._addTextField(root, "ID устройства (необязательно)", "entry_id",
-      "Нужно только если в Home Assistant настроено несколько устройств Viewpie");
+      "Нужно только если в Home Assistant настроено несколько устройств WallVision");
     if (this._config.rows !== undefined) this._addNumberField(root, "Строки сетки по умолчанию", "rows", 1, 8);
     if (this._config.columns !== undefined) this._addNumberField(root, "Столбцы сетки по умолчанию", "columns", 1, 8);
   }
@@ -75,5 +75,5 @@ class ViewpieCardConfigEditor extends HTMLElement {
 }
 
 if (!customElements.get("viewpie-card-config-editor")) {
-  customElements.define("viewpie-card-config-editor", ViewpieCardConfigEditor);
+  customElements.define("viewpie-card-config-editor", WallVisionCardConfigEditor);
 }
