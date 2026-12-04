@@ -124,10 +124,10 @@ class ViewpieIntegrationReleaseView(HomeAssistantView):
         try:
             async with aiohttp.ClientSession(timeout=timeout) as session:
                 async with session.get(
-                    "https://api.github.com/repos/Shnyak/home-assistant-viewpie/releases/latest",
+                    "https://api.github.com/repos/Shnyak/wallvision-home-assistant-integration/releases/latest",
                     headers={
                         "Accept": "application/vnd.github+json",
-                        "User-Agent": "Viewpie-Home-Assistant-Integration",
+                        "User-Agent": "WallVision-Home-Assistant-Integration",
                     },
                 ) as response:
                     if response.status != 200:
