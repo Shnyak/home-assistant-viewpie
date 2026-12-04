@@ -1,5 +1,5 @@
 """
-Viewpie Home Assistant entities.
+WallVision Home Assistant entities.
 SPDX-License-Identifier: Apache-2.0
 """
 from __future__ import annotations
@@ -13,7 +13,7 @@ from .coordinator import ViewpieCoordinator
 
 
 class ViewpieEntity(CoordinatorEntity[ViewpieCoordinator]):
-    """Base entity shared by all Viewpie platforms."""
+    """Base entity shared by all WallVision platforms."""
 
     _attr_has_entity_name = True
 
@@ -46,8 +46,8 @@ class ViewpieEntity(CoordinatorEntity[ViewpieCoordinator]):
         device_info: dict[str, object] = {
             "identifiers": {(DOMAIN, self.coordinator.entry.entry_id)},
             "name": f"{DEFAULT_NAME} ({self._host})",
-            "manufacturer": "Viewpie",
-            "model": "Viewpie camera wall",
+            "manufacturer": "WallVision",
+            "model": "WallVision camera wall",
             "configuration_url": f"http://{self._host}:{self._port}",
         }
         if software_version:
