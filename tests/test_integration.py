@@ -489,12 +489,8 @@ async def test_hdmi_cec_tv_services(hass: HomeAssistant, mock_client):
 async def test_hdmi_cec_tv_services_require_entry_id_when_multiple_devices(hass: HomeAssistant, mock_client):
     await _add_entry(hass)
     # A second configured device makes source switching ambiguous.
-    from custom_components.viewpie import WallVisionRuntimeData
-
     entry = next(iter(hass.config_entries.async_entries(DOMAIN)))
-    second = hass.config_entries.async_entries(DOMAIN)[0]
-    second_runtime = hass.data[DOMAIN][entry.entry_id]
-    hass.data[DOMAIN]["second-test-entry"] = second_runtime
+    hass.data[DOMAIN]["second-test-entry"] = hass.data[DOMAIN][entry.entry_id]
 
     with pytest.raises(HomeAssistantError):
         await hass.services.async_call(DOMAIN, "show_tv", {}, blocking=True)
