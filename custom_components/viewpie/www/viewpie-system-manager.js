@@ -722,7 +722,7 @@ class WallVisionSystemManager extends HTMLElement {
     viewpieColumn.className = "update-column";
     const viewpieColumnTitle = document.createElement("div");
     viewpieColumnTitle.className = "update-column-title";
-    viewpieColumnTitle.textContent = "Обновление ViewPie";
+    viewpieColumnTitle.textContent = "Обновление WallVision";
     const viewpieHint = document.createElement("div");
     viewpieHint.className = "update-hint";
     viewpieHint.append(updateHint);
